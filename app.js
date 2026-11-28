@@ -1,8 +1,8 @@
-import { setLocale, locale, t, ratio, quizTitle } from './i18n.js?v=21186681ea63087a86a9';
-import { el, icon, link, button, emptyState, modal, choiceButtons, modes } from './ui.js?v=21186681ea63087a86a9';
-import { newAttempt, validAttempt, result } from './model.js?v=21186681ea63087a86a9';
-import { read, persistent, preferences, loadAttempt, saveAttempt, progress, save, storageKey, attemptKey } from './store.js?v=21186681ea63087a86a9';
-import { renderLibrary } from './library.js?v=21186681ea63087a86a9';
+import { setLocale, locale, t, ratio, quizTitle } from './i18n.js?v=842bb1f1077cb69a581f';
+import { el, icon, link, button, emptyState, modal, choiceButtons, modes } from './ui.js?v=842bb1f1077cb69a581f';
+import { newAttempt, validAttempt, result } from './model.js?v=842bb1f1077cb69a581f';
+import { read, persistent, preferences, loadAttempt, saveAttempt, progress, save, storageKey, attemptKey, profile, selectProfile } from './store.js?v=842bb1f1077cb69a581f';
+import { renderLibrary } from './library.js?v=842bb1f1077cb69a581f';
 
 const main = document.querySelector('main');
 const routes = () => [['library', t('library'), 'library'], ['favorites', t('favorites'), 'bookmark'], ['progress', t('progress'), 'chart']];
@@ -80,8 +80,33 @@ function settingsButton(mobile = false) {
     settings();
   }, icon('settings', 20), t('settings'));
 }
+function profileButton() {
+  return button('nav-item profile-name', e => {
+    e.currentTarget.closest('dialog')?.close();
+    const input = el('input', 'searchbox');
+    input.maxLength = 32;
+    input.required = true;
+    input.value = profile;
+    input.setAttribute('aria-label', t('profileName'));
+    const submit = el('button', 'btn primary', t('save'));
+    const form = el('form', 'settings-content', input, submit);
+    const dialog = modal(t('profileName'), form);
+    input.focus();
+    input.select();
+    form.onsubmit = event => {
+      event.preventDefault();
+      const name = input.value.trim().normalize('NFC');
+      if (!name) { input.focus(); return; }
+      dispose?.(true); dispose = null;
+      selectProfile(name);
+      dialog.close();
+      history.replaceState(null, '', '#/progress');
+      route(false);
+    };
+  }, icon('device', 20), profile || t('profileName'));
+}
 function sidebar(mobile = false) {
-  const logo = el('img'); logo.src = './mark.svg?v=21186681ea63087a86a9'; logo.alt = ''; logo.width = logo.height = 38;
+  const logo = el('img'); logo.src = './mark.svg?v=842bb1f1077cb69a581f'; logo.alt = ''; logo.width = logo.height = 38;
   const brand = link('#/library', 'brand', logo, 'juzqadam');
   const foot = el('div', 'sidebar-foot');
   if (catalog?.length) {
@@ -92,7 +117,7 @@ function sidebar(mobile = false) {
       el('div', 'side-value', ratio(done, catalog.length)),
       meter, el('span', 'side-caption', t('testsCompleted'))));
   }
-  foot.append(settingsButton(mobile));
+  foot.append(profileButton(), settingsButton(mobile));
   if (mobile) return el('div', 'mobile-nav', navigation(true), foot);
   document.getElementById('sidebar').replaceChildren(brand, navigation(), foot);
 }
@@ -206,7 +231,7 @@ async function route(store = true, focus = true, refreshMissing = true) {
     } else if (!extra && (page === 'test' || page === 'results') && entry) {
       main.replaceChildren(el('p', 'loading', t('loadQuiz')));
       const cached = lastQuiz?.id === entry.id && lastQuiz.revision === entry.revision;
-      const [quiz, player] = await Promise.all([cached ? lastQuiz : json('./' + entry.url, signal), import('./player.js?v=21186681ea63087a86a9')]);
+      const [quiz, player] = await Promise.all([cached ? lastQuiz : json('./' + entry.url, signal), import('./player.js?v=842bb1f1077cb69a581f')]);
       if (generation !== token) return;
       if (!validQuiz(quiz, entry)) throw new Error('quiz');
       lastQuiz = quiz;
@@ -238,6 +263,6 @@ window.addEventListener('storage', e => {
   const key = storageKey(e);
   if (key === null && e.key !== null) return;
   if (e.key === null || (activeId && key === attemptKey(activeId))) route(false, false);
-  else if (!activeId && !document.querySelector('dialog[open]') && (key === 'favorites' || key?.startsWith('attempt:'))) route(false, false);
+  else if (!activeId && !document.querySelector('dialog[open]') && (key?.endsWith('favorites') || key?.includes('attempt:'))) route(false, false);
 });
 route(true, false);

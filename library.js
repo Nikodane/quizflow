@@ -1,8 +1,8 @@
-import { locale, t, ratio, quizTitle, titleLanguage } from './i18n.js?v=21186681ea63087a86a9';
-import { el, icon, button, link, words, questionCount, subjectBadge, emptyState } from './ui.js?v=21186681ea63087a86a9';
-import { favorites, progress, save } from './store.js?v=21186681ea63087a86a9';
+import { locale, t, ratio, quizTitle, titleLanguage } from './i18n.js?v=842bb1f1077cb69a581f';
+import { el, icon, button, link, words, questionCount, subjectBadge, emptyState } from './ui.js?v=842bb1f1077cb69a581f';
+import { favorites, progress, saveFavorites } from './store.js?v=842bb1f1077cb69a581f';
 
-import { groupsOf, examCountdown, recommend, dateOrder } from './exams.js?v=21186681ea63087a86a9';
+import { groupsOf, examCountdown, recommend, dateOrder } from './exams.js?v=842bb1f1077cb69a581f';
 
 const standardDescriptions = new Set(['Емтиханға дайындық', 'Подготовка к экзамену', 'Подготовка к экзамену по дисциплине']);
 function description(entry, cls) {
@@ -177,7 +177,7 @@ export function renderLibrary(main, catalog, page, query, announce) {
     const current = favorites();
     const adding = !current.has(entry.id);
     if (adding) current.add(entry.id); else current.delete(entry.id);
-    save('favorites', [...current]);
+    saveFavorites([...current]);
     starred.clear();
     for (const id of current) starred.add(id);
     paintStar(trigger, adding, name);
