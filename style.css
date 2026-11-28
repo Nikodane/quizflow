@@ -171,8 +171,14 @@ progress::-moz-progress-bar { background: var(--blue); border-radius: 20px; }
 .answer:focus-within { outline: 2px solid var(--blue); outline-offset: 1px; }
 .answer input { flex: 0 0 19px; width: 19px; height: 19px; margin: 0; accent-color: var(--blue); cursor: pointer; }
 .clear-answer { font-size: .79rem; margin: 5px 0 -7px; }
-.player-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 0 max(11px,env(safe-area-inset-bottom)); }
-.player-footer .primary { margin-left: auto; }
+.player-footer { display: grid; grid-template-columns: 1fr 1.25fr 1fr; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 0 max(11px,env(safe-area-inset-bottom)); }
+.player-footer > :first-child { grid-column: 1; }
+.player-footer > :nth-child(2) { grid-column: 2; }
+.player-footer > :last-child { grid-column: 3; }
+.player-footer .btn { padding: 8px 4px; gap: 3px; font-size: .8rem; }
+.checking-mode { display: flex; width: 100%; margin-top: 14px; }
+.checking-mode button { flex: 1; min-height: 52px; padding: 8px; }
+.test-intro > div { width: 100%; }
 .navigator { padding: 3px 15px; }
 .navigator[open] { padding-bottom: 15px; }
 .navigator summary { display: flex; align-items: center; gap: 9px; min-height: 44px; font-weight: 625; cursor: pointer; list-style: none; }

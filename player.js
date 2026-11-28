@@ -1,8 +1,8 @@
-import { examInfo } from './exams.js?v=d779abd8b1a2709f4833';
-import { locale, t, ratio, questionNumber, quizTitle, titleLanguage } from './i18n.js?v=d779abd8b1a2709f4833';
-import { el, icon, button, link, words, questionCount, modal, choiceButtons, modes } from './ui.js?v=d779abd8b1a2709f4833';
-import { answered, clock, selected, setAnswer, visit, grade, result, completions } from './model.js?v=d779abd8b1a2709f4833';
-import { saveAttempt } from './store.js?v=d779abd8b1a2709f4833';
+import { examInfo } from './exams.js?v=cb610d5376fd99918914';
+import { locale, t, ratio, questionNumber, quizTitle, titleLanguage } from './i18n.js?v=cb610d5376fd99918914';
+import { el, icon, button, link, words, questionCount, modal, choiceButtons, modes } from './ui.js?v=cb610d5376fd99918914';
+import { answered, clock, selected, setAnswer, visit, grade, result, completions } from './model.js?v=cb610d5376fd99918914';
+import { saveAttempt } from './store.js?v=cb610d5376fd99918914';
 
 function breadcrumb() {
   return link('#/library', 'return-link', icon('back', 17), t('toLibrary'));
@@ -25,18 +25,13 @@ export function play(main, entry, quiz, a, onFinish) {
   const timer = el('span', 'timer');
   const modeSwitch = choiceButtons(modes, a.mode, changeMode, t('mode'));
   const title = testTitle(entry);
-  const checkMode = el('select', 'version-control');
-  checkMode.setAttribute('aria-label', t('checking'));
-  for (const key of ['examMode', 'instant']) {
-    const option = el('option', '', t(key));
-    option.value = key;
-    checkMode.append(option);
-  }
-  checkMode.value = a.instant ? 'instant' : 'examMode';
-  checkMode.onchange = () => {
-    a.instant = checkMode.value === 'instant';
-    persist(); renderQuestions();
-  };
+  const checkMode = choiceButtons([['examMode', t('examMode'), 'flag'], ['instant', t('instant'), 'target']],
+    a.instant ? 'instant' : 'examMode', value => {
+      a.instant = value === 'instant';
+      for (const b of checkMode.children) b.setAttribute('aria-pressed', String(b.dataset.value === value));
+      persist(); renderQuestions();
+    }, t('checking'));
+  checkMode.classList.add('checking-mode');
   const bar = el('progress');
   bar.max = a.order.length;
   bar.setAttribute('aria-label', t('answeredCount'));
@@ -66,9 +61,8 @@ export function play(main, entry, quiz, a, onFinish) {
   const body = el('div', 'question-list');
   const prev = button('btn secondary', () => go(a.current - 1, true), icon('back', 16), t('back'));
   const next = button('btn primary', () => go(a.current + 1, true), t('next'), icon('arrow', 16));
-  const end = button('btn primary', confirmFinish, icon('flag', 17), t('finish'));
-  const footer = el('div', 'player-footer', prev, next, end);
-  const quickEnd = button('quiet-button', confirmFinish, icon('flag', 16), t('finishTest'));
+  const end = button('btn secondary', confirmFinish, icon('flag', 17), t('finish'));
+  const footer = el('div', 'player-footer', prev, end, next);
   const column = el('div', 'question-column', el('div', 'question-toolbar', counter, modeSwitch), body, footer);
   const workspace = main.parentElement;
   const phone = matchMedia('(max-width: 679px)');
@@ -80,7 +74,7 @@ export function play(main, entry, quiz, a, onFinish) {
   }
   phone.addEventListener('change', placeFooter);
   main.replaceChildren(breadcrumb(), el('div', 'test-intro', el('div', '', el('span', 'subject-label',
-    a.practice ? t('repeatErrors') : entry.subject), title, examInfo(entry), checkMode), quickEnd), indicator,
+    a.practice ? t('repeatErrors') : entry.subject), title, examInfo(entry), checkMode)), indicator,
     el('div', 'player-layout', nav, column));
 
   function elapsed() { return a.elapsed + (start === null ? 0 : performance.now() - start); }
@@ -109,8 +103,7 @@ export function play(main, entry, quiz, a, onFinish) {
     });
     prev.hidden = next.hidden = a.mode === 'scroll';
     prev.disabled = a.current === 0;
-    next.hidden ||= a.current === a.order.length - 1;
-    end.hidden = a.mode === 'focus' && a.current < a.order.length - 1;
+    next.disabled = a.current === a.order.length - 1;
   }
 
   function questionCard(id, index) {
