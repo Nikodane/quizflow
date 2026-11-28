@@ -1,8 +1,8 @@
-import { setLocale, locale, t, ratio, quizTitle } from './i18n.js?v=21e6d7b39e471a72b5eb';
-import { el, icon, link, button, emptyState, modal, choiceButtons, modes } from './ui.js?v=21e6d7b39e471a72b5eb';
-import { newAttempt, validAttempt, completions, result } from './model.js?v=21e6d7b39e471a72b5eb';
-import { read, persistent, preferences, loadAttempt, saveAttempt, progress, save, storageKey, attemptKey, profile, selectProfile } from './store.js?v=21e6d7b39e471a72b5eb';
-import { renderLibrary } from './library.js?v=21e6d7b39e471a72b5eb';
+import { setLocale, locale, t, ratio, quizTitle } from './i18n.js?v=54e166a08d3cb7d6bb32';
+import { el, icon, link, button, emptyState, modal, closeDialog, choiceButtons, modes } from './ui.js?v=54e166a08d3cb7d6bb32';
+import { newAttempt, validAttempt, completions, result } from './model.js?v=54e166a08d3cb7d6bb32';
+import { read, persistent, preferences, loadAttempt, saveAttempt, progress, save, storageKey, attemptKey, profile, selectProfile } from './store.js?v=54e166a08d3cb7d6bb32';
+import { renderLibrary } from './library.js?v=54e166a08d3cb7d6bb32';
 
 const main = document.querySelector('main');
 const routes = () => [['library', t('library'), 'library'], ['favorites', t('favorites'), 'bookmark'], ['progress', t('progress'), 'chart']];
@@ -69,20 +69,20 @@ function navigation(inMenu = false) {
   for (const [id, label, glyph] of routes()) {
     const a = link('#/' + id, 'nav-item', icon(glyph, 20), label);
     if (currentPage === id || (id === 'library' && ['test', 'results'].includes(currentPage))) a.setAttribute('aria-current', 'page');
-    if (inMenu) a.addEventListener('click', () => a.closest('dialog').close());
+    if (inMenu) a.addEventListener('click', () => closeDialog(a.closest('dialog')));
     nav.append(a);
   }
   return nav;
 }
 function settingsButton(mobile = false) {
-  return button('nav-item settings-link', e => {
-    if (mobile) e.currentTarget.closest('dialog').close();
+  return button('nav-item settings-link', async e => {
+    if (mobile) await closeDialog(e.currentTarget.closest('dialog'));
     settings();
   }, icon('settings', 20), t('settings'));
 }
 function profileButton() {
-  return button('nav-item profile-name', e => {
-    e.currentTarget.closest('dialog')?.close();
+  return button('nav-item profile-name', async e => {
+    await closeDialog(e.currentTarget.closest('dialog'));
     const input = el('input', 'searchbox');
     input.maxLength = 32;
     input.required = true;
@@ -106,7 +106,7 @@ function profileButton() {
   }, icon('device', 20), profile || t('profileName'));
 }
 function sidebar(mobile = false) {
-  const logo = el('img'); logo.src = './mark.svg?v=21e6d7b39e471a72b5eb'; logo.alt = ''; logo.width = logo.height = 38;
+  const logo = el('img'); logo.src = './mark.svg?v=54e166a08d3cb7d6bb32'; logo.alt = ''; logo.width = logo.height = 38;
   const brand = link('#/library', 'brand', logo, 'juzqadam');
   const foot = el('div', 'sidebar-foot');
   if (catalog?.length) {
@@ -124,7 +124,7 @@ function sidebar(mobile = false) {
 document.getElementById('menu').addEventListener('click', () => {
   const brand = document.querySelector('.mobile-brand').cloneNode(true);
   const drawer = modal(brand, sidebar(true), { cls: 'menu-dialog' });
-  brand.addEventListener('click', () => drawer.close());
+  brand.addEventListener('click', () => closeDialog(drawer));
 });
 document.querySelector('.skip').addEventListener('click', e => { e.preventDefault(); main.focus(); main.scrollIntoView(); });
 document.addEventListener('keydown', e => {
@@ -215,7 +215,7 @@ async function route(store = true, focus = true, refreshMissing = true) {
   activeId = id; currentPage = page;
   main.setAttribute('aria-busy', 'true');
   if (focus) { main.focus({ preventScroll: true }); window.scrollTo(0, 0); }
-  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  document.querySelectorAll('dialog[open]').forEach(closeDialog);
   sidebar();
   try {
     if (!catalog) {
@@ -233,7 +233,7 @@ async function route(store = true, focus = true, refreshMissing = true) {
     } else if (!extra && (page === 'test' || page === 'results') && entry) {
       main.replaceChildren(el('p', 'loading', t('loadQuiz')));
       const cached = lastQuiz?.id === entry.id && lastQuiz.revision === entry.revision;
-      const [quiz, player] = await Promise.all([cached ? lastQuiz : json('./' + entry.url, signal), import('./player.js?v=21e6d7b39e471a72b5eb')]);
+      const [quiz, player] = await Promise.all([cached ? lastQuiz : json('./' + entry.url, signal), import('./player.js?v=54e166a08d3cb7d6bb32')]);
       if (generation !== token) return;
       if (!validQuiz(quiz, entry)) throw new Error('quiz');
       lastQuiz = quiz;
