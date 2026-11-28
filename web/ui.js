@@ -47,25 +47,36 @@ export function emptyState(glyph, title, message, action) {
   return el('div', 'empty-state', el('span', 'empty-icon', icon(glyph, 30)), el('h2', '', title),
     el('p', '', message), action);
 }
+export async function closeDialog(d) {
+  if (!d?.open || d.inert) return;
+  if (d.matches('.menu-dialog') && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    d.inert = true;
+    const slide = d.animate([{ transform: getComputedStyle(d).transform }, { transform: 'translateX(-100%)' }],
+      { duration: 180, easing: 'ease-in', fill: 'forwards' });
+    await slide.finished.catch(() => {});
+  }
+  d.close();
+}
 export function modal(title, content, opts = {}) {
   const previous = document.activeElement;
   const dialog = el('dialog', 'dialog ' + (opts.cls ?? ''));
   const heading = el('h2', '', title);
   heading.id = 'dialog-heading';
   dialog.setAttribute('aria-labelledby', heading.id);
-  const close = button('icon-button', () => dialog.close(), icon('x'));
+  const close = button('icon-button', () => closeDialog(dialog), icon('x'));
   close.setAttribute('aria-label', t('close'));
   dialog.append(el('div', 'dialog-head', heading, close), content);
   document.body.append(dialog);
   dialog.addEventListener('click', e => {
     if (e.target !== dialog) return;
     const r = dialog.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDialog(dialog);
   });
   dialog.addEventListener('close', () => {
     dialog.remove();
     if (previous?.isConnected) previous.focus({ preventScroll: true });
   }, { once: true });
+  if (dialog.matches('.menu-dialog')) dialog.oncancel = e => { e.preventDefault(); closeDialog(dialog); };
   dialog.showModal();
   return dialog;
 }

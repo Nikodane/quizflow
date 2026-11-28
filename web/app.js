@@ -1,5 +1,5 @@
 import { setLocale, locale, t, ratio, quizTitle } from './i18n.js';
-import { el, icon, link, button, emptyState, modal, choiceButtons, modes } from './ui.js';
+import { el, icon, link, button, emptyState, modal, closeDialog, choiceButtons, modes } from './ui.js';
 import { newAttempt, validAttempt, completions, result } from './model.js';
 import { read, persistent, preferences, loadAttempt, saveAttempt, progress, save, storageKey, attemptKey, profile, selectProfile } from './store.js';
 import { renderLibrary } from './library.js';
@@ -69,20 +69,20 @@ function navigation(inMenu = false) {
   for (const [id, label, glyph] of routes()) {
     const a = link('#/' + id, 'nav-item', icon(glyph, 20), label);
     if (currentPage === id || (id === 'library' && ['test', 'results'].includes(currentPage))) a.setAttribute('aria-current', 'page');
-    if (inMenu) a.addEventListener('click', () => a.closest('dialog').close());
+    if (inMenu) a.addEventListener('click', () => closeDialog(a.closest('dialog')));
     nav.append(a);
   }
   return nav;
 }
 function settingsButton(mobile = false) {
-  return button('nav-item settings-link', e => {
-    if (mobile) e.currentTarget.closest('dialog').close();
+  return button('nav-item settings-link', async e => {
+    if (mobile) await closeDialog(e.currentTarget.closest('dialog'));
     settings();
   }, icon('settings', 20), t('settings'));
 }
 function profileButton() {
-  return button('nav-item profile-name', e => {
-    e.currentTarget.closest('dialog')?.close();
+  return button('nav-item profile-name', async e => {
+    await closeDialog(e.currentTarget.closest('dialog'));
     const input = el('input', 'searchbox');
     input.maxLength = 32;
     input.required = true;
@@ -124,7 +124,7 @@ function sidebar(mobile = false) {
 document.getElementById('menu').addEventListener('click', () => {
   const brand = document.querySelector('.mobile-brand').cloneNode(true);
   const drawer = modal(brand, sidebar(true), { cls: 'menu-dialog' });
-  brand.addEventListener('click', () => drawer.close());
+  brand.addEventListener('click', () => closeDialog(drawer));
 });
 document.querySelector('.skip').addEventListener('click', e => { e.preventDefault(); main.focus(); main.scrollIntoView(); });
 document.addEventListener('keydown', e => {
@@ -215,7 +215,7 @@ async function route(store = true, focus = true, refreshMissing = true) {
   activeId = id; currentPage = page;
   main.setAttribute('aria-busy', 'true');
   if (focus) { main.focus({ preventScroll: true }); window.scrollTo(0, 0); }
-  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  document.querySelectorAll('dialog[open]').forEach(closeDialog);
   sidebar();
   try {
     if (!catalog) {
