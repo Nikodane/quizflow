@@ -57,7 +57,7 @@ export function selected(a, id) {
 }
 
 export function setAnswer(a, q, option, checked) {
-  if (a.finished) return;
+  if (a.finished || (a.instant && (!checked || selected(a, q.id).length >= q.correct.length))) return;
   if (q.correct.length === 1) a.answers[q.id] = checked ? [option] : [];
   else {
     const picks = new Set(selected(a, q.id));

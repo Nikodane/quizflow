@@ -122,7 +122,10 @@ export function play(main, entry, quiz, a, onFinish) {
     feedback.setAttribute('role', 'status');
     function check() {
       const status = grade(q, a);
-      feedback.hidden = !a.instant || status === 'skipped';
+      const picks = selected(a, id);
+      const complete = picks.length >= q.correct.length;
+      for (const input of inputs) input.disabled = Boolean(a.instant && (complete || input.checked));
+      feedback.hidden = !a.instant || !complete;
       field.dataset.grade = feedback.hidden ? '' : status;
       feedback.className = 'review-status ' + status;
       feedback.textContent = feedback.hidden ? '' : t(status === 'right' ? 'correct' : 'incorrect');
@@ -136,6 +139,7 @@ export function play(main, entry, quiz, a, onFinish) {
       persist(); refresh();
     }, t('clear'));
     clear.disabled = !selected(a, id).length;
+    clear.hidden = Boolean(a.instant);
     field.append(el('span', 'question-index', questionNumber(index + 1)),
       heading, el('p', 'instruction', instruction));
     for (const opt of a.options[id]) {
