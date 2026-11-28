@@ -1,8 +1,8 @@
-import { locale, t, ratio, quizTitle, titleLanguage } from './i18n.js?v=628fecf7b2432f20fb32';
-import { el, icon, button, link, words, questionCount, subjectBadge, emptyState } from './ui.js?v=628fecf7b2432f20fb32';
-import { favorites, progress, save } from './store.js?v=628fecf7b2432f20fb32';
+import { locale, t, ratio, quizTitle, titleLanguage } from './i18n.js?v=af5941391dc6dca58570';
+import { el, icon, button, link, words, questionCount, subjectBadge, emptyState } from './ui.js?v=af5941391dc6dca58570';
+import { favorites, progress, save } from './store.js?v=af5941391dc6dca58570';
 
-import { groupsOf, examInfo, recommend, dateOrder } from './exams.js?v=628fecf7b2432f20fb32';
+import { groupsOf, examCountdown, recommend, dateOrder } from './exams.js?v=af5941391dc6dca58570';
 
 const standardDescriptions = new Set(['Емтиханға дайындық', 'Подготовка к экзамену', 'Подготовка к экзамену по дисциплине']);
 function description(entry, cls) {
@@ -29,7 +29,7 @@ function card(entry, stars, onToggle, display, picker) {
   const state = el('span', 'card-state ' + (p?.state ?? ''), el('i', 'status-dot'), statusText(p));
   return el('article', 'quiz-card',
     el('div', 'card-top', subjectBadge(display.subject), star),
-    el('span', 'subject-label', display.subject), title, desc, examInfo(entry), picker,
+    title, desc, examCountdown(entry), picker,
     el('div', 'card-meta', el('span', 'inline-icon', icon('stack', 15), questionCount(entry.count)), state),
     el('div', 'card-foot', link(routeTo(entry, p?.state), 'card-action', actionText(p?.state), icon('arrow', 16))));
 }
@@ -71,10 +71,10 @@ function featured(entry, display = entry) {
         el('span', 'code-name', entry.filename ?? t('example'))), code));
   } else {
     preview.append(el('div', 'code-window feature-subject', subjectBadge(entry.subject),
-      el('strong', '', entry.subject), el('span', '', questionCount(entry.count))));
+      el('span', '', questionCount(entry.count))));
   }
   return el('section', 'featured', el('div', 'featured-copy',
-    el('span', 'feature-label', icon('star', 15), t('recommend')), title, desc, examInfo(entry),
+    el('span', 'feature-label', icon('star', 15), t('recommend')), title, desc, examCountdown(entry),
     el('div', 'feature-actions', link(routeTo(entry, p?.state), 'btn hero-btn',
       icon(p?.state === 'finished' ? 'chart' : 'play', 16), action === t('start') ? t('startTest') : action),
     el('span', 'feature-count', icon('stack', 16), questionCount(entry.count)))), preview);

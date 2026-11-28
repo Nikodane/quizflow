@@ -1,5 +1,5 @@
-import { locale, t, formatDate } from './i18n.js?v=628fecf7b2432f20fb32';
-import { el, words } from './ui.js?v=628fecf7b2432f20fb32';
+import { locale, t, formatDate } from './i18n.js?v=af5941391dc6dca58570';
+import { el, words } from './ui.js?v=af5941391dc6dca58570';
 
 const almaty = new Intl.DateTimeFormat('en', {
   timeZone: 'Asia/Almaty', year: 'numeric', month: '2-digit', day: '2-digit'
@@ -23,13 +23,20 @@ export function dateOrder(entry, now) {
   // All future dates within YYYY-MM-DD precede past exams.
   return days < 0 ? 4_000_000 - days : days;
 }
+function countdown(days) {
+  return days > 0 ? (locale === 'kk' ? days + ' күн қалды' : words(days, 'день', 'дня', 'дней') + ' до экзамена') : t(examStatus(days));
+}
+export function examCountdown(entry) {
+  const date = entry['exam-date'];
+  return date ? el('div', 'exam-info', countdown(daysUntil(date))) : null;
+}
 export function examInfo(entry) {
   const date = entry['exam-date'];
   if (!date) return null;
   const days = daysUntil(date);
   const time = el('time', '', formatDate(date));
   time.dateTime = date;
-  const label = days > 0 ? (locale === 'kk' ? days + ' күн қалды' : words(days, 'день', 'дня', 'дней') + ' до экзамена') : '';
+  const label = days > 0 ? countdown(days) : '';
   return el('div', 'exam-info', el('span', '', t('exam') + ' · ', time),
     el('span', '', [t(examStatus(days)), label].filter(Boolean).join(' · ')));
 }

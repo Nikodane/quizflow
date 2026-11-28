@@ -1,8 +1,8 @@
-import { setLocale, locale, t, ratio, quizTitle } from './i18n.js?v=628fecf7b2432f20fb32';
-import { el, icon, link, button, emptyState, modal, choiceButtons, modes } from './ui.js?v=628fecf7b2432f20fb32';
-import { newAttempt, validAttempt, result } from './model.js?v=628fecf7b2432f20fb32';
-import { read, persistent, preferences, loadAttempt, saveAttempt, progress, save, storageKey, attemptKey } from './store.js?v=628fecf7b2432f20fb32';
-import { renderLibrary } from './library.js?v=628fecf7b2432f20fb32';
+import { setLocale, locale, t, ratio, quizTitle } from './i18n.js?v=af5941391dc6dca58570';
+import { el, icon, link, button, emptyState, modal, choiceButtons, modes } from './ui.js?v=af5941391dc6dca58570';
+import { newAttempt, validAttempt, result } from './model.js?v=af5941391dc6dca58570';
+import { read, persistent, preferences, loadAttempt, saveAttempt, progress, save, storageKey, attemptKey } from './store.js?v=af5941391dc6dca58570';
+import { renderLibrary } from './library.js?v=af5941391dc6dca58570';
 
 const main = document.querySelector('main');
 const routes = () => [['library', t('library'), 'library'], ['favorites', t('favorites'), 'bookmark'], ['progress', t('progress'), 'chart']];
@@ -81,7 +81,7 @@ function settingsButton(mobile = false) {
   }, icon('settings', 20), t('settings'));
 }
 function sidebar(mobile = false) {
-  const logo = el('img'); logo.src = './mark.svg?v=628fecf7b2432f20fb32'; logo.alt = ''; logo.width = logo.height = 38;
+  const logo = el('img'); logo.src = './mark.svg?v=af5941391dc6dca58570'; logo.alt = ''; logo.width = logo.height = 38;
   const brand = link('#/library', 'brand', logo, 'juzqadam');
   const foot = el('div', 'sidebar-foot');
   if (catalog?.length) {
@@ -206,7 +206,7 @@ async function route(store = true, focus = true, refreshMissing = true) {
     } else if (!extra && (page === 'test' || page === 'results') && entry) {
       main.replaceChildren(el('p', 'loading', t('loadQuiz')));
       const cached = lastQuiz?.id === entry.id && lastQuiz.revision === entry.revision;
-      const [quiz, player] = await Promise.all([cached ? lastQuiz : json('./' + entry.url, signal), import('./player.js?v=628fecf7b2432f20fb32')]);
+      const [quiz, player] = await Promise.all([cached ? lastQuiz : json('./' + entry.url, signal), import('./player.js?v=af5941391dc6dca58570')]);
       if (generation !== token) return;
       if (!validQuiz(quiz, entry)) throw new Error('quiz');
       lastQuiz = quiz;

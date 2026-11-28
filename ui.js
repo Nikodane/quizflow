@@ -1,4 +1,4 @@
-import { locale, t } from './i18n.js?v=628fecf7b2432f20fb32';
+import { locale, t } from './i18n.js?v=af5941391dc6dca58570';
 const svgNS = 'http://www.w3.org/2000/svg';
 export function el(tag, cls, ...children) {
   const node = document.createElement(tag);
@@ -14,7 +14,7 @@ export function icon(name, size = 20) {
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('focusable', 'false');
   const use = document.createElementNS(svgNS, 'use');
-  use.setAttribute('href', './icons.svg?v=628fecf7b2432f20fb32#' + name);
+  use.setAttribute('href', './icons.svg?v=af5941391dc6dca58570#' + name);
   svg.append(use);
   return svg;
 }
