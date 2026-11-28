@@ -12,7 +12,7 @@ async function versionAssets(directory) {
   for (const file of files) sources.set(file, await readFile(path.join(directory, file), 'utf8'));
   const version = digest(JSON.stringify([...sources]));
   for (const [file, source] of sources) {
-    const updated = source.replace(/\.\/([\w.-]+\.(?:js|css|svg))(?=['"#)])/g,
+    const updated = source.replaceAll('\r\n', '\n').replace(/\.\/([\w.-]+\.(?:js|css|svg))(?=['"#)])/g,
       (url, target) => sources.has(target) ? url + '?v=' + version : url);
     if (source !== updated) await writeFile(path.join(directory, file), updated);
   }

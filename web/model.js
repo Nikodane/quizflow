@@ -24,6 +24,7 @@ export function newAttempt(quiz, settings, subset) {
 
 const unique = values => new Set(values).size === values.length;
 const own = (obj, key) => Object.hasOwn(obj, key);
+export const completions = a => a?.runs ?? Number(Boolean(a?.finished && !a.practice));
 export const answered = a => Object.values(a.answers).filter(values => values.length).length;
 
 export function validAttempt(a, quiz) {

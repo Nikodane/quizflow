@@ -1,7 +1,7 @@
 import { examInfo } from './exams.js';
 import { locale, t, ratio, questionNumber, quizTitle, titleLanguage } from './i18n.js';
 import { el, icon, button, link, words, questionCount, modal, choiceButtons, modes } from './ui.js';
-import { answered, clock, selected, setAnswer, visit, grade, result } from './model.js';
+import { answered, clock, selected, setAnswer, visit, grade, result, completions } from './model.js';
 import { saveAttempt } from './store.js';
 
 function breadcrumb() {
@@ -24,6 +24,18 @@ export function play(main, entry, quiz, a, onFinish) {
   const timer = el('span', 'timer');
   const modeSwitch = choiceButtons(modes, a.mode, changeMode, t('mode'));
   const title = testTitle(entry);
+  const checkMode = el('select', 'version-control');
+  checkMode.setAttribute('aria-label', t('checking'));
+  for (const key of ['examMode', 'instant']) {
+    const option = el('option', '', t(key));
+    option.value = key;
+    checkMode.append(option);
+  }
+  checkMode.value = a.instant ? 'instant' : 'examMode';
+  checkMode.onchange = () => {
+    a.instant = checkMode.value === 'instant';
+    persist(); renderQuestions();
+  };
   const bar = el('progress');
   bar.max = a.order.length;
   bar.setAttribute('aria-label', t('answeredCount'));
@@ -67,7 +79,7 @@ export function play(main, entry, quiz, a, onFinish) {
   }
   phone.addEventListener('change', placeFooter);
   main.replaceChildren(breadcrumb(), el('div', 'test-intro', el('div', '', el('span', 'subject-label',
-    a.practice ? t('repeatErrors') : entry.subject), title, examInfo(entry)), quickEnd), indicator,
+    a.practice ? t('repeatErrors') : entry.subject), title, examInfo(entry), checkMode), quickEnd), indicator,
     el('div', 'player-layout', nav, column));
 
   function elapsed() { return a.elapsed + (start === null ? 0 : performance.now() - start); }
@@ -112,10 +124,18 @@ export function play(main, entry, quiz, a, onFinish) {
     heading.tabIndex = -1;
     const instruction = many ? t('multi') : t('single');
     const inputs = [];
+    const feedback = el('span', 'review-status');
+    feedback.setAttribute('role', 'status');
+    function check() {
+      const status = grade(q, a);
+      feedback.hidden = !a.instant || status === 'skipped';
+      feedback.className = 'review-status ' + status;
+      feedback.textContent = feedback.hidden ? '' : t(status === 'right' ? 'correct' : 'incorrect');
+    }
     const clear = button('quiet-button clear-answer', () => {
       a.answers[id] = [];
       inputs.forEach(i => { i.checked = false; });
-      clear.disabled = true;
+      check(); clear.disabled = true;
       inputs[0].focus({ preventScroll: true });
       persist(); refresh();
     }, t('clear'));
@@ -131,7 +151,7 @@ export function play(main, entry, quiz, a, onFinish) {
       inputs.push(input);
       input.addEventListener('change', () => {
         setAnswer(a, q, opt, input.checked);
-        visit(a, index);
+        check(); visit(a, index);
         clear.disabled = !selected(a, id).length;
         persist(); refresh();
       });
@@ -139,7 +159,7 @@ export function play(main, entry, quiz, a, onFinish) {
       text.lang = entry.language;
       field.append(el('label', 'answer', input, text));
     }
-    field.append(clear);
+    check(); field.append(feedback, clear);
     cards.set(id, field);
     return field;
   }
@@ -193,6 +213,8 @@ export function play(main, entry, quiz, a, onFinish) {
     if (a.mode === 'scroll' && a.current > 0) reveal(false);
   }
   function finish() {
+    if (a.finished) return;
+    a.runs = completions(a) + Number(!a.practice);
     a.finished = true; a.score = result(quiz, a).percent; persist(); start = null;
     onFinish();
   }
@@ -235,6 +257,7 @@ export function results(main, entry, quiz, a, restart) {
     rows.append(el('div', '', el('span', 'result-label', el('i', 'key ' + key), text), el('strong', '', String(totals[key]))));
   }
   rows.append(el('div', '', el('span', 'result-label', icon('clock', 16), t('time')), el('strong', '', clock(a.elapsed))));
+  rows.append(el('div', '', el('span', 'result-label', t('runs')), el('strong', '', String(completions(a)))));
   const actions = el('div', 'result-actions', button('btn primary', () => restart(), icon('repeat', 17), t('again')));
   if (totals.retry.length) actions.append(button('btn secondary', () => restart(totals.retry), icon('target', 17), t('retryErrors')));
   const review = el('div', 'review-list');

@@ -1,6 +1,6 @@
 import { setLocale, locale, t, ratio, quizTitle } from './i18n.js';
 import { el, icon, link, button, emptyState, modal, choiceButtons, modes } from './ui.js';
-import { newAttempt, validAttempt, result } from './model.js';
+import { newAttempt, validAttempt, completions, result } from './model.js';
 import { read, persistent, preferences, loadAttempt, saveAttempt, progress, save, storageKey, attemptKey, profile, selectProfile } from './store.js';
 import { renderLibrary } from './library.js';
 
@@ -172,7 +172,9 @@ function locationParts() {
   return { page: page || 'library', id, extra, query: new URLSearchParams(pos < 0 ? '' : hash.slice(pos + 1)) };
 }
 function openAttempt(entry, quiz, subset) {
-  saveAttempt(newAttempt(quiz, preferences(), subset));
+  const attempt = newAttempt(quiz, preferences(), subset);
+  attempt.runs = completions(loadAttempt(entry.id));
+  saveAttempt(attempt);
   const url = '#/test/' + entry.id;
   if (location.hash === url) route(); else location.hash = url;
 }
