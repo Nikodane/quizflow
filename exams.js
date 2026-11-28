@@ -1,5 +1,5 @@
-import { locale, t, formatDate } from './i18n.js?v=af5941391dc6dca58570';
-import { el, words } from './ui.js?v=af5941391dc6dca58570';
+import { locale, t, formatDate } from './i18n.js?v=21186681ea63087a86a9';
+import { el, words } from './ui.js?v=21186681ea63087a86a9';
 
 const almaty = new Intl.DateTimeFormat('en', {
   timeZone: 'Asia/Almaty', year: 'numeric', month: '2-digit', day: '2-digit'

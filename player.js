@@ -1,8 +1,8 @@
-import { examInfo } from './exams.js?v=af5941391dc6dca58570';
-import { locale, t, ratio, questionNumber, quizTitle, titleLanguage } from './i18n.js?v=af5941391dc6dca58570';
-import { el, icon, button, link, words, questionCount, modal, choiceButtons, modes } from './ui.js?v=af5941391dc6dca58570';
-import { answered, clock, selected, setAnswer, visit, grade, result } from './model.js?v=af5941391dc6dca58570';
-import { saveAttempt } from './store.js?v=af5941391dc6dca58570';
+import { examInfo } from './exams.js?v=21186681ea63087a86a9';
+import { locale, t, ratio, questionNumber, quizTitle, titleLanguage } from './i18n.js?v=21186681ea63087a86a9';
+import { el, icon, button, link, words, questionCount, modal, choiceButtons, modes } from './ui.js?v=21186681ea63087a86a9';
+import { answered, clock, selected, setAnswer, visit, grade, result } from './model.js?v=21186681ea63087a86a9';
+import { saveAttempt } from './store.js?v=21186681ea63087a86a9';
 
 function breadcrumb() {
   return link('#/library', 'return-link', icon('back', 17), t('toLibrary'));

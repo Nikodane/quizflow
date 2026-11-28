@@ -1,8 +1,8 @@
-import { locale, t, ratio, quizTitle, titleLanguage } from './i18n.js?v=af5941391dc6dca58570';
-import { el, icon, button, link, words, questionCount, subjectBadge, emptyState } from './ui.js?v=af5941391dc6dca58570';
-import { favorites, progress, save } from './store.js?v=af5941391dc6dca58570';
+import { locale, t, ratio, quizTitle, titleLanguage } from './i18n.js?v=21186681ea63087a86a9';
+import { el, icon, button, link, words, questionCount, subjectBadge, emptyState } from './ui.js?v=21186681ea63087a86a9';
+import { favorites, progress, save } from './store.js?v=21186681ea63087a86a9';
 
-import { groupsOf, examCountdown, recommend, dateOrder } from './exams.js?v=af5941391dc6dca58570';
+import { groupsOf, examCountdown, recommend, dateOrder } from './exams.js?v=21186681ea63087a86a9';
 
 const standardDescriptions = new Set(['Емтиханға дайындық', 'Подготовка к экзамену', 'Подготовка к экзамену по дисциплине']);
 function description(entry, cls) {
@@ -120,7 +120,15 @@ export function renderLibrary(main, catalog, page, query, announce) {
   shortcut.setAttribute('aria-hidden', 'true');
   const searchBox = el('label', 'searchbox', icon('search', 17), input, shortcut);
   const label = library ? t('catalog') : fav ? t('savedTests') : t('attempts');
-  section.append(el('div', 'catalog-head', el('div', 'heading-count', el('h2', '', label), count), searchBox));
+  const tools = el('div', 'catalog-tools');
+  function tool(glyph, label, action) {
+    const b = button('icon-button', action, icon(glyph));
+    b.title = label;
+    b.setAttribute('aria-label', label);
+    tools.append(b);
+    return b;
+  }
+  section.append(el('div', 'catalog-head', el('div', 'heading-count', el('h2', '', label), count), tools));
   const subjects = [...new Set(source().map(e => e.subject))];
   if (!subjects.includes(subject)) subject = '';
   const filters = el('div', 'filters');
@@ -129,23 +137,37 @@ export function renderLibrary(main, catalog, page, query, announce) {
   const grid = el('div', 'card-grid');
   const info = el('span', 'sr-only');
   info.setAttribute('role', 'status');
-  let byDate = query.get('sort') !== 'catalog';
-  if (library && groupsOf(catalog, locale).length > 1 && catalog.some(e => e['exam-date'])) {
-    const sort = el('select', 'sort-control');
-    sort.setAttribute('aria-label', t('sort'));
-    for (const [value, label] of [['date', t('byDate')], ['catalog', t('byCatalog')]]) {
-      const option = el('option', '', label); option.value = value; sort.append(option);
-    }
-    sort.value = byDate ? 'date' : 'catalog';
-    sort.onchange = () => { byDate = sort.value === 'date'; syncUrl(); draw(); };
-    section.append(sort);
+  let byDate = query.get('sort') === 'date';
+  const find = tool('search', t('search'), () => {
+    panels(searchBox.hidden, false);
+    if (!searchBox.hidden) input.focus();
+  });
+  if (library && catalog.some(e => e['exam-date'])) {
+    const sort = tool('calendar', t('byDate'), () => {
+      byDate = !byDate;
+      sort.setAttribute('aria-pressed', String(byDate));
+      syncUrl(); draw();
+    });
+    sort.setAttribute('aria-pressed', String(byDate));
   }
-  section.append(filters, grid, info);
+  const book = tool('book', t('filterSubject'), () => panels(false, filters.hidden));
+  searchBox.id = 'catalog-search';
+  filters.id = 'catalog-subjects';
+  find.setAttribute('aria-controls', searchBox.id);
+  book.setAttribute('aria-controls', filters.id);
+  function panels(showSearch, showSubjects) {
+    searchBox.hidden = !showSearch;
+    filters.hidden = !showSubjects;
+    find.setAttribute('aria-expanded', String(showSearch));
+    book.setAttribute('aria-expanded', String(showSubjects));
+  }
+  panels(Boolean(search), !search && Boolean(subject));
+  section.append(searchBox, filters, grid, info);
   main.append(section);
 
   function syncUrl() {
     const searchParams = new URLSearchParams();
-    if (!byDate) searchParams.set('sort', 'catalog');
+    if (byDate) searchParams.set('sort', 'date');
     if (search) searchParams.set('q', search);
     if (subject) searchParams.set('subject', subject);
     const params = searchParams.toString();
@@ -193,12 +215,12 @@ export function renderLibrary(main, catalog, page, query, announce) {
       return card(entry, starred, onToggle, display, picker);
     }));
     if (!shown.length) grid.append(emptyState('search', t('nothing'), t('nothingHint'),
-      button('btn secondary', () => { input.value = search = subject = ''; controls(); syncUrl(); draw(); input.focus(); }, t('reset'))));
+      button('btn secondary', () => { input.value = search = subject = ''; controls(); syncUrl(); draw(); panels(true, false); input.focus(); }, t('reset'))));
   }
   function controls() {
     filters.replaceChildren();
-    const pinned = subjects.slice(0, 3);
-    for (const item of ['', ...pinned]) {
+    book.classList.toggle('active', Boolean(subject));
+    for (const item of ['', ...subjects]) {
       const pick = button('chip', () => {
         subject = item; syncUrl(); controls(); draw();
         [...filters.querySelectorAll('button')].find(b => b.getAttribute('aria-pressed') === 'true')?.focus({ preventScroll: true });
@@ -206,20 +228,7 @@ export function renderLibrary(main, catalog, page, query, announce) {
       pick.setAttribute('aria-pressed', String(item === subject));
       filters.append(pick);
     }
-    if (subjects.length > 3) {
-      const select = el('select');
-      select.name = 'subject';
-      select.setAttribute('aria-label', t('moreSubjects'));
-      const option = el('option', '', t('more'));
-      option.value = '';
-      select.append(option);
-      for (const s of subjects.slice(3)) { const o = el('option', '', s); o.value = s; select.append(o); }
-      const extra = subject && !pinned.includes(subject);
-      select.value = extra ? subject : '';
-      const other = el('label', 'more-chip' + (extra ? ' active' : ''), el('span', '', extra ? subject : t('more')), icon('down', 13), select);
-      select.addEventListener('change', () => { subject = select.value; syncUrl(); controls(); draw(); filters.querySelector('select').focus({ preventScroll: true }); });
-      filters.append(other);
-    }
+
   }
   input.addEventListener('input', () => { search = input.value; syncUrl(); draw(); });
   controls();
