@@ -1,8 +1,8 @@
-import { setLocale, locale, t, ratio, quizTitle } from './i18n.js?v=e2eeaf203e8b693b76f4';
-import { el, icon, link, button, emptyState, modal, choiceButtons, modes } from './ui.js?v=e2eeaf203e8b693b76f4';
-import { newAttempt, validAttempt, result } from './model.js?v=e2eeaf203e8b693b76f4';
-import { read, persistent, preferences, loadAttempt, saveAttempt, progress, save, storageKey, attemptKey } from './store.js?v=e2eeaf203e8b693b76f4';
-import { renderLibrary } from './library.js?v=e2eeaf203e8b693b76f4';
+import { setLocale, locale, t, ratio, quizTitle } from './i18n.js?v=628fecf7b2432f20fb32';
+import { el, icon, link, button, emptyState, modal, choiceButtons, modes } from './ui.js?v=628fecf7b2432f20fb32';
+import { newAttempt, validAttempt, result } from './model.js?v=628fecf7b2432f20fb32';
+import { read, persistent, preferences, loadAttempt, saveAttempt, progress, save, storageKey, attemptKey } from './store.js?v=628fecf7b2432f20fb32';
+import { renderLibrary } from './library.js?v=628fecf7b2432f20fb32';
 
 const main = document.querySelector('main');
 const routes = () => [['library', t('library'), 'library'], ['favorites', t('favorites'), 'bookmark'], ['progress', t('progress'), 'chart']];
@@ -80,8 +80,8 @@ function settingsButton(mobile = false) {
     settings();
   }, icon('settings', 20), t('settings'));
 }
-function sidebar() {
-  const logo = el('img'); logo.src = './mark.svg?v=e2eeaf203e8b693b76f4'; logo.alt = ''; logo.width = logo.height = 38;
+function sidebar(mobile = false) {
+  const logo = el('img'); logo.src = './mark.svg?v=628fecf7b2432f20fb32'; logo.alt = ''; logo.width = logo.height = 38;
   const brand = link('#/library', 'brand', logo, 'juzqadam');
   const foot = el('div', 'sidebar-foot');
   if (catalog?.length) {
@@ -92,11 +92,14 @@ function sidebar() {
       el('div', 'side-value', ratio(done, catalog.length)),
       meter, el('span', 'side-caption', t('testsCompleted'))));
   }
-  foot.append(settingsButton());
+  foot.append(settingsButton(mobile));
+  if (mobile) return el('div', 'mobile-nav', navigation(true), foot);
   document.getElementById('sidebar').replaceChildren(brand, navigation(), foot);
 }
 document.getElementById('menu').addEventListener('click', () => {
-  modal('juzqadam', el('div', 'mobile-nav', navigation(true), settingsButton(true)), { cls: 'menu-dialog' });
+  const brand = document.querySelector('.mobile-brand').cloneNode(true);
+  const drawer = modal(brand, sidebar(true), { cls: 'menu-dialog' });
+  brand.addEventListener('click', () => drawer.close());
 });
 document.querySelector('.skip').addEventListener('click', e => { e.preventDefault(); main.focus(); main.scrollIntoView(); });
 document.addEventListener('keydown', e => {
@@ -203,7 +206,7 @@ async function route(store = true, focus = true, refreshMissing = true) {
     } else if (!extra && (page === 'test' || page === 'results') && entry) {
       main.replaceChildren(el('p', 'loading', t('loadQuiz')));
       const cached = lastQuiz?.id === entry.id && lastQuiz.revision === entry.revision;
-      const [quiz, player] = await Promise.all([cached ? lastQuiz : json('./' + entry.url, signal), import('./player.js?v=e2eeaf203e8b693b76f4')]);
+      const [quiz, player] = await Promise.all([cached ? lastQuiz : json('./' + entry.url, signal), import('./player.js?v=628fecf7b2432f20fb32')]);
       if (generation !== token) return;
       if (!validQuiz(quiz, entry)) throw new Error('quiz');
       lastQuiz = quiz;

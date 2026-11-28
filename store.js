@@ -1,4 +1,4 @@
-import { defaults } from './model.js?v=e2eeaf203e8b693b76f4';
+import { defaults } from './model.js?v=628fecf7b2432f20fb32';
 
 const prefix = 'quizflow:1:' + new URL('.', document.baseURI).pathname + ':';
 const memory = new Map();
