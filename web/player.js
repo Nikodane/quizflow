@@ -16,6 +16,7 @@ function testTitle(entry) {
 export function play(main, entry, quiz, a, onFinish) {
   const byId = new Map(quiz.questions.map(q => [q.id, q]));
   let start = document.hidden ? null : performance.now();
+  let advance;
   let observer;
   let trackingFrame = 0;
   let intentional = null;
@@ -89,7 +90,7 @@ export function play(main, entry, quiz, a, onFinish) {
     saveAttempt(a);
   }
   function visibility() {
-    if (document.hidden) { persist(); start = null; }
+    if (document.hidden) { clearTimeout(advance); persist(); start = null; }
     else start = performance.now();
   }
   function tick() { timer.textContent = clock(elapsed()); }
@@ -129,10 +130,12 @@ export function play(main, entry, quiz, a, onFinish) {
     function check() {
       const status = grade(q, a);
       feedback.hidden = !a.instant || status === 'skipped';
+      field.dataset.grade = feedback.hidden ? '' : status;
       feedback.className = 'review-status ' + status;
       feedback.textContent = feedback.hidden ? '' : t(status === 'right' ? 'correct' : 'incorrect');
     }
     const clear = button('quiet-button clear-answer', () => {
+      clearTimeout(advance);
       a.answers[id] = [];
       inputs.forEach(i => { i.checked = false; });
       check(); clear.disabled = true;
@@ -154,6 +157,12 @@ export function play(main, entry, quiz, a, onFinish) {
         check(); visit(a, index);
         clear.disabled = !selected(a, id).length;
         persist(); refresh();
+        clearTimeout(advance);
+        if (a.mode === 'focus' && index + 1 < a.order.length && selected(a, id).length === q.correct.length) {
+          advance = setTimeout(() => {
+            if (!document.querySelector('dialog[open]')) go(index + 1, true);
+          }, a.instant ? 1100 : 550);
+        }
       });
       const text = el('span', '', q.options[opt]);
       text.lang = entry.language;
@@ -164,6 +173,7 @@ export function play(main, entry, quiz, a, onFinish) {
     return field;
   }
   function cancelTracking() {
+    clearTimeout(advance);
     observer?.disconnect();
     cancelAnimationFrame(trackingFrame);
     intentional = null;
@@ -219,6 +229,7 @@ export function play(main, entry, quiz, a, onFinish) {
     onFinish();
   }
   function confirmFinish() {
+    clearTimeout(advance);
     const remaining = a.order.length - answered(a);
     if (!remaining) { finish(); return; }
     const cancel = button('btn secondary', () => d.close(), t('returnTest'));
