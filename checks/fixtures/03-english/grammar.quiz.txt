@@ -1,0 +1,49 @@
+@id: english-grammar
+@title: English Grammar
+@subject: Английский язык
+@description: Tenses, articles and prepositions in everyday English.
+@language: en
+@version: 1
+---
+? Which verb completes “She ___ to school every day”?
+- go
++ goes
+- going
+? Choose the past tense of “write”.
+- written
++ wrote
+- writing
+? Which article completes “I ate ___ apple”?
+- a
++ an
+- the only
+? Which sentences use the present continuous?
++ I am reading.
+- I read every day.
++ They are swimming.
+- She walked home.
+? Which preposition completes “We meet ___ Monday”?
++ on
+- at
+- in
+? Choose the plural of “child”.
+- childs
++ children
+- childrens
+? Which word completes “This book is ___ than that one”?
+- interesting
++ more interesting
+- most interesting
+? Which pronouns can be the subject of a sentence?
++ they
+- him
++ we
+- her
+? Choose the correct question.
++ Does he like music?
+- Does he likes music?
+- Do he like music?
+? Which word completes “I have lived here ___ 2020”?
+- for
++ since
+- during

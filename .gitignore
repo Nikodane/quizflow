@@ -1,0 +1,5 @@
+/dist/
+/.quizflow-build-*/
+/.playwright-cli/
+/__pycache__/
+/checks/__pycache__/
