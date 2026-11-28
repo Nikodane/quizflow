@@ -67,8 +67,9 @@ export function play(main, entry, quiz, a, onFinish) {
   const workspace = main.parentElement;
   const phone = matchMedia('(max-width: 679px)');
   function placeFooter() {
-    const docked = phone.matches && a.mode === 'focus';
+    const docked = phone.matches;
     workspace.classList.toggle('docked', docked);
+    footer.replaceChildren(...(a.mode === 'scroll' ? [end] : [prev, end, next]));
     const parent = docked ? workspace : column;
     if (footer.parentElement !== parent) parent.append(footer);
   }
