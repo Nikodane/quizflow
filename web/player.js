@@ -1,5 +1,5 @@
 import { examInfo } from './exams.js';
-import { locale, t, ratio, questionNumber } from './i18n.js';
+import { locale, t, ratio, questionNumber, quizTitle, titleLanguage } from './i18n.js';
 import { el, icon, button, link, words, questionCount, modal, choiceButtons, modes } from './ui.js';
 import { answered, clock, selected, setAnswer, visit, grade, result } from './model.js';
 import { saveAttempt } from './store.js';
@@ -8,8 +8,8 @@ function breadcrumb() {
   return link('#/library', 'return-link', icon('back', 17), t('toLibrary'));
 }
 function testTitle(entry) {
-  const h = el('h1', '', entry.title);
-  h.lang = entry.language;
+  const h = el('h1', '', quizTitle(entry));
+  h.lang = titleLanguage(entry);
   return h;
 }
 

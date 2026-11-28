@@ -42,7 +42,7 @@ p, .subject-label, .code-name, .result-label { overflow-wrap: anywhere; }
 .sidebar { display: none; }
 .workspace { min-width: 0; }
 .topbar { min-height: 62px; padding: max(6px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 6px max(16px, env(safe-area-inset-left)); display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; border-bottom: 1px solid var(--line); }
-.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 1.55rem; letter-spacing: -.065em; font-weight: 740; line-height: 1; }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 1.55rem; letter-spacing: -.035em; font-weight: 500; line-height: 1; }
 .brand img { flex: none; }
 .crumb, .device-status { display: none; }
 .icon-button { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 10px; color: var(--muted); }

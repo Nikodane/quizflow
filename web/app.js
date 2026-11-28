@@ -1,4 +1,4 @@
-import { setLocale, locale, t, ratio } from './i18n.js';
+import { setLocale, locale, t, ratio, quizTitle } from './i18n.js';
 import { el, icon, link, button, emptyState, modal, choiceButtons, modes } from './ui.js';
 import { newAttempt, validAttempt, result } from './model.js';
 import { read, persistent, preferences, loadAttempt, saveAttempt, progress, save, storageKey, attemptKey } from './store.js';
@@ -113,7 +113,7 @@ function heading(text, crumb = text) {
 }
 async function json(url, signal, cache = 'default') {
   const response = await fetch(url, { cache, signal });
-  if (!response.ok) throw new Error('fetch');
+  if (!response.ok) throw Object.assign(new Error('fetch'), { status: response.status });
   return response.json();
 }
 function validEntry(e) {
@@ -122,6 +122,7 @@ function validEntry(e) {
     (!e.asset || /^[a-f0-9]{20}$/.test(e.asset)) &&
     (e.description === undefined || typeof e.description === 'string') && e.url === `data/${e.id}.${e.asset ?? e.revision}.json` && Number.isInteger(e.count) && e.count > 0 &&
     ['title', 'subject', 'language'].every(k => typeof e[k] === 'string') &&
+    ['title-kk', 'title-ru'].every(k => e[k] === undefined || typeof e[k] === 'string') &&
     (!e.sample || typeof e.sample === 'string');
 }
 function validQuiz(quiz, entry) {
@@ -166,15 +167,15 @@ function prepared(entry, quiz, page, player) {
       a.score = result(quiz, a).percent;
       saveAttempt(a);
     }
-    heading(t('result') + ' — ' + entry.title, t('results'));
+    heading(t('result') + ' — ' + quizTitle(entry), t('results'));
     player.results(main, entry, quiz, a, subset => openAttempt(entry, quiz, subset));
   } else {
-    heading(entry.title, t('taking'));
+    heading(quizTitle(entry), t('taking'));
     dispose = player.play(main, entry, quiz, a, () => { location.hash = '#/results/' + entry.id; });
   }
 }
 
-async function route(store = true, focus = true) {
+async function route(store = true, focus = true, refreshMissing = true) {
   const token = ++generation;
   dispose?.(store); dispose = null;
   fetchController?.abort();
@@ -215,6 +216,11 @@ async function route(store = true, focus = true) {
     sidebar();
   } catch (error) {
     if (token !== generation || error.name === 'AbortError') return;
+    if (refreshMissing && catalog && id && [404, 410].includes(error.status)) {
+      catalog = null;
+      lastQuiz = null;
+      return route(false, false, false);
+    }
     heading(t('loadError'));
     main.replaceChildren(emptyState('alert', t(catalog && id ? 'loadTestError' : 'loadLibError'),
       t('network'),

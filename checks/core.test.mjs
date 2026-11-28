@@ -118,6 +118,12 @@ test('рекурсивное добавление, стабильность id, 
   const full = JSON.parse(await readFile(path.join(root, 'dist', first.url), 'utf8'));
   assert.equal(full.questions.length, 2);
   assert.equal(full.revision, first.revision);
+  await writeFile(file, '@title-kk: Сынақ\n@title-ru: Пример\n' + source);
+  await build(root);
+  const [translated] = await catalog();
+  assert.equal(translated['title-kk'], 'Сынақ');
+  assert.equal(translated['title-ru'], 'Пример');
+  assert.equal(translated.revision, first.revision);
   await writeFile(file, source.replace('Choose two', 'Choose two colours'));
   await writeFile(path.join(tests, 'another.quiz.txt'), '@id: fixed\n' + source);
   await writeFile(path.join(tests, 'ignored.txt'), 'invalid');

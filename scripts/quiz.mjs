@@ -5,7 +5,7 @@ export function digest(value) {
 }
 
 const required = ['title', 'subject', 'language', 'version'];
-const fields = new Set([...required, 'description', 'id', 'featured', 'sample', 'filename', 'exam-date', 'translation-group']);
+const fields = new Set([...required, 'title-kk', 'title-ru', 'description', 'id', 'featured', 'sample', 'filename', 'exam-date', 'translation-group']);
 const identifier = /^[a-z][a-z0-9-]{0,79}$/;
 
 export function parseQuiz(bytes, file) {

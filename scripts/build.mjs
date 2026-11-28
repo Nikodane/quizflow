@@ -5,6 +5,19 @@ import { digest, parseQuiz } from './quiz.mjs';
 
 const project = fileURLToPath(new URL('../', import.meta.url));
 
+// HTML, static imports, lazy imports and SVG references share one cache version.
+async function versionAssets(directory) {
+  const files = (await readdir(directory)).filter(name => /\.(html|js|css|svg)$/.test(name)).sort();
+  const sources = new Map();
+  for (const file of files) sources.set(file, await readFile(path.join(directory, file), 'utf8'));
+  const version = digest(JSON.stringify([...sources]));
+  for (const [file, source] of sources) {
+    const updated = source.replace(/\.\/([\w.-]+\.(?:js|css|svg))(?=['"#)])/g,
+      (url, target) => sources.has(target) ? url + '?v=' + version : url);
+    if (source !== updated) await writeFile(path.join(directory, file), updated);
+  }
+}
+
 async function* quizFiles(root, relative = '') {
   const entries = await readdir(path.join(root, relative), { withFileTypes: true });
   entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
@@ -25,7 +38,7 @@ export async function build(root = project, checkOnly = false) {
     if (ids.has(data.id)) throw new Error(`${file}:${idLine}: @id «${data.id}» уже встречается в ${ids.get(data.id)}`);
     ids.set(data.id, `${file}:${idLine}`);
     const { questions, ...metadata } = data;
-    const { 'exam-date': date, 'translation-group': group, ...attemptContent } = data;
+    const { 'exam-date': date, 'translation-group': group, 'title-kk': kkTitle, 'title-ru': ruTitle, ...attemptContent } = data;
     if (group) {
       const versions = groups.get(group) ?? new Map();
       const language = Intl.getCanonicalLocales(data.language)[0];
@@ -52,6 +65,7 @@ export async function build(root = project, checkOnly = false) {
   let preserveBackup = false;
   try {
     await cp(path.join(root, 'web'), next, { recursive: true });
+    await versionAssets(next);
     await mkdir(path.join(next, 'data'));
     for (const { entry, body } of quizzes) {
       await writeFile(path.join(next, entry.url), JSON.stringify(body));

@@ -1,5 +1,7 @@
 @id: digital-literacy-practice
 @title: Пробный тест по цифровой грамотности
+@title-kk: Цифрлық сауаттылық бойынша сынақ тесті
+@title-ru: Пробный тест по цифровой грамотности
 @subject: Информатика
 @language: ru
 @version: 1
