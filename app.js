@@ -1,8 +1,8 @@
-import { setLocale, locale, t, ratio, quizTitle } from './i18n.js?v=54e166a08d3cb7d6bb32';
-import { el, icon, link, button, emptyState, modal, closeDialog, choiceButtons, modes } from './ui.js?v=54e166a08d3cb7d6bb32';
-import { newAttempt, validAttempt, completions, result } from './model.js?v=54e166a08d3cb7d6bb32';
-import { read, persistent, preferences, loadAttempt, saveAttempt, progress, save, storageKey, attemptKey, profile, selectProfile } from './store.js?v=54e166a08d3cb7d6bb32';
-import { renderLibrary } from './library.js?v=54e166a08d3cb7d6bb32';
+import { setLocale, locale, t, ratio, quizTitle } from './i18n.js?v=d779abd8b1a2709f4833';
+import { el, icon, link, button, emptyState, modal, closeDialog, choiceButtons, modes } from './ui.js?v=d779abd8b1a2709f4833';
+import { newAttempt, validAttempt, completions, result } from './model.js?v=d779abd8b1a2709f4833';
+import { read, persistent, preferences, loadAttempt, saveAttempt, progress, save, storageKey, attemptKey, profile, selectProfile } from './store.js?v=d779abd8b1a2709f4833';
+import { renderLibrary } from './library.js?v=d779abd8b1a2709f4833';
 
 const main = document.querySelector('main');
 const routes = () => [['library', t('library'), 'library'], ['favorites', t('favorites'), 'bookmark'], ['progress', t('progress'), 'chart']];
@@ -106,7 +106,7 @@ function profileButton() {
   }, icon('device', 20), profile || t('profileName'));
 }
 function sidebar(mobile = false) {
-  const logo = el('img'); logo.src = './mark.svg?v=54e166a08d3cb7d6bb32'; logo.alt = ''; logo.width = logo.height = 38;
+  const logo = el('img'); logo.src = './mark.svg?v=d779abd8b1a2709f4833'; logo.alt = ''; logo.width = logo.height = 38;
   const brand = link('#/library', 'brand', logo, 'juzqadam');
   const foot = el('div', 'sidebar-foot');
   if (catalog?.length) {
@@ -233,7 +233,7 @@ async function route(store = true, focus = true, refreshMissing = true) {
     } else if (!extra && (page === 'test' || page === 'results') && entry) {
       main.replaceChildren(el('p', 'loading', t('loadQuiz')));
       const cached = lastQuiz?.id === entry.id && lastQuiz.revision === entry.revision;
-      const [quiz, player] = await Promise.all([cached ? lastQuiz : json('./' + entry.url, signal), import('./player.js?v=54e166a08d3cb7d6bb32')]);
+      const [quiz, player] = await Promise.all([cached ? lastQuiz : json('./' + entry.url, signal), import('./player.js?v=d779abd8b1a2709f4833')]);
       if (generation !== token) return;
       if (!validQuiz(quiz, entry)) throw new Error('quiz');
       lastQuiz = quiz;

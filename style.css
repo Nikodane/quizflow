@@ -326,3 +326,6 @@ progress::-moz-progress-bar { background: var(--blue); border-radius: 20px; }
 
 .icon, .topbar svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .profile-name { overflow-wrap: anywhere; }
+
+[data-grade=right] .answer:has(:checked) { background: #e9f6ee; border-color: var(--green); }
+[data-grade=wrong] .answer:has(:checked) { background: #fff0ed; border-color: #a04430; }
