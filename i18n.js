@@ -130,6 +130,8 @@ const messages = {
 export let locale = 'kk';
 export function setLocale(value) { locale = value === 'ru' ? 'ru' : 'kk'; }
 export const t = key => messages[key][locale === 'ru' ? 0 : 1];
+export const quizTitle = entry => entry['title-' + locale] || entry.title;
+export const titleLanguage = entry => entry['title-' + locale] ? locale : entry.language;
 export const ratio = (n, total) => locale === 'kk' ? n + ' / ' + total : n + ' из ' + total;
 export const questionNumber = n => locale === 'kk' ? n + '-сұрақ' : 'Вопрос ' + n;
 

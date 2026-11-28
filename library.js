@@ -1,8 +1,8 @@
-import { locale, t, ratio } from './i18n.js';
-import { el, icon, button, link, words, questionCount, subjectBadge, emptyState } from './ui.js';
-import { favorites, progress, save } from './store.js';
+import { locale, t, ratio, quizTitle, titleLanguage } from './i18n.js?v=e2eeaf203e8b693b76f4';
+import { el, icon, button, link, words, questionCount, subjectBadge, emptyState } from './ui.js?v=e2eeaf203e8b693b76f4';
+import { favorites, progress, save } from './store.js?v=e2eeaf203e8b693b76f4';
 
-import { groupsOf, examInfo, recommend, dateOrder } from './exams.js';
+import { groupsOf, examInfo, recommend, dateOrder } from './exams.js?v=e2eeaf203e8b693b76f4';
 
 const standardDescriptions = new Set(['Емтиханға дайындық', 'Подготовка к экзамену', 'Подготовка к экзамену по дисциплине']);
 function description(entry, cls) {
@@ -20,11 +20,12 @@ const statusText = p => !p ? t('notStarted') : p.state === 'updated' ? t('update
 
 function card(entry, stars, onToggle, display, picker) {
   const p = progress(entry);
-  const star = button('icon-button bookmark', () => onToggle(entry, star));
-  paintStar(star, stars.has(entry.id), entry.title);
-  const title = el('h3', '', link(routeTo(entry, p?.state), 'title-link', display.title));
+  const name = quizTitle(display);
+  const star = button('icon-button bookmark', () => onToggle(entry, star, name));
+  paintStar(star, stars.has(entry.id), name);
+  const title = el('h3', '', link(routeTo(entry, p?.state), 'title-link', name));
   const desc = description(display, 'card-desc');
-  title.lang = display.language;
+  title.lang = titleLanguage(display);
   const state = el('span', 'card-state ' + (p?.state ?? ''), el('i', 'status-dot'), statusText(p));
   return el('article', 'quiz-card',
     el('div', 'card-top', subjectBadge(display.subject), star),
@@ -52,9 +53,9 @@ function sampleLine(line) {
 
 function featured(entry, display = entry) {
   const p = progress(entry);
-  const title = el('h2', '', display.title);
+  const title = el('h2', '', quizTitle(display));
   const desc = description(display, 'feature-desc');
-  title.lang = display.language;
+  title.lang = titleLanguage(display);
   const action = actionText(p?.state);
   const preview = el('div', 'preview');
   if (entry.sample) {
@@ -150,14 +151,14 @@ export function renderLibrary(main, catalog, page, query, announce) {
     const params = searchParams.toString();
     history.replaceState(null, '', '#/' + page + (params ? '?' + params : ''));
   }
-  function onToggle(entry, trigger) {
+  function onToggle(entry, trigger, name) {
     const current = favorites();
     const adding = !current.has(entry.id);
     if (adding) current.add(entry.id); else current.delete(entry.id);
     save('favorites', [...current]);
     starred.clear();
     for (const id of current) starred.add(id);
-    paintStar(trigger, adding, entry.title);
+    paintStar(trigger, adding, name);
     announce(adding ? t('added') : t('removed'));
     if (fav) {
       if (!source().length) renderLibrary(main, catalog, page, new URLSearchParams(), announce);
@@ -168,7 +169,7 @@ export function renderLibrary(main, catalog, page, query, announce) {
   function draw() {
     const needle = search.trim().toLocaleLowerCase();
     const shown = groupsOf(source(), locale).filter(g => g.versions.some(e => (!subject || e.subject === subject) &&
-      [e.title, e.subject, e.description ?? ''].some(s => s.toLocaleLowerCase().includes(needle))));
+      [e.title, e['title-kk'], e['title-ru'], e.subject, e.description].some(s => s?.toLocaleLowerCase().includes(needle))));
     if (byDate && library) {
       const now = new Date();
       shown.sort((a,b) => dateOrder(a.display, now) - dateOrder(b.display, now));
