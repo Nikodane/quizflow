@@ -1,6 +1,6 @@
 import { locale, t, ratio, quizTitle, titleLanguage } from './i18n.js';
 import { el, icon, button, link, words, questionCount, subjectBadge, emptyState } from './ui.js';
-import { favorites, progress, save } from './store.js';
+import { favorites, progress, saveFavorites } from './store.js';
 
 import { groupsOf, examCountdown, recommend, dateOrder } from './exams.js';
 
@@ -177,7 +177,7 @@ export function renderLibrary(main, catalog, page, query, announce) {
     const current = favorites();
     const adding = !current.has(entry.id);
     if (adding) current.add(entry.id); else current.delete(entry.id);
-    save('favorites', [...current]);
+    saveFavorites([...current]);
     starred.clear();
     for (const id of current) starred.add(id);
     paintStar(trigger, adding, name);

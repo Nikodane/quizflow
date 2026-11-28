@@ -37,11 +37,22 @@ export function save(key, value) {
   }
 }
 
-export const attemptKey = id => 'attempt:' + id;
+let scope = '';
+export let profile = '';
+export function selectProfile(name) {
+  const first = read('first-profile');
+  if (name && !first) save('first-profile', name);
+  profile = name;
+  scope = !first || first === name || !name ? '' : 'user:' + encodeURIComponent(name) + ':';
+  save('profile', name);
+}
+const active = read('profile');
+if (typeof active === 'string' && active) selectProfile(active);
+export const attemptKey = id => scope + 'attempt:' + id;
 export const loadAttempt = id => read(attemptKey(id));
 export function saveAttempt(a) {
   a.updated = Date.now();
-  if (a.finished && Number.isFinite(a.score)) save('last-score:' + a.quiz, { revision: a.revision, score: a.score });
+  if (a.finished && Number.isFinite(a.score)) save(scope + 'last-score:' + a.quiz, { revision: a.revision, score: a.score });
   save(attemptKey(a.quiz), a);
 }
 export const storageKey = event => event.key?.startsWith(prefix) ? event.key.slice(prefix.length) : null;
@@ -55,8 +66,9 @@ export function preferences() {
   };
 }
 
+export const saveFavorites = items => save(scope + 'favorites', items);
 export function favorites() {
-  const items = read('favorites');
+  const items = read(scope + 'favorites');
   return new Set(Array.isArray(items) ? items : []);
 }
 
@@ -66,7 +78,7 @@ export function progress(entry) {
   if (a.revision !== entry.revision) return { state: 'updated' };
   if (!Array.isArray(a.order) || !a.order.length || !a.answers || typeof a.answers !== 'object') return null;
   const done = Object.values(a.answers).filter(v => Array.isArray(v) && v.length).length;
-  const last = read('last-score:' + entry.id);
+  const last = read(scope + 'last-score:' + entry.id);
   const score = a.score ?? (last?.revision === entry.revision ? last.score : undefined);
   return { state: a.finished ? 'finished' : 'active', done, total: a.order.length, updated: a.updated, practice: a.practice, score };
 }

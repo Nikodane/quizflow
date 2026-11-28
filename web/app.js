@@ -1,7 +1,7 @@
 import { setLocale, locale, t, ratio, quizTitle } from './i18n.js';
 import { el, icon, link, button, emptyState, modal, choiceButtons, modes } from './ui.js';
 import { newAttempt, validAttempt, result } from './model.js';
-import { read, persistent, preferences, loadAttempt, saveAttempt, progress, save, storageKey, attemptKey } from './store.js';
+import { read, persistent, preferences, loadAttempt, saveAttempt, progress, save, storageKey, attemptKey, profile, selectProfile } from './store.js';
 import { renderLibrary } from './library.js';
 
 const main = document.querySelector('main');
@@ -80,6 +80,31 @@ function settingsButton(mobile = false) {
     settings();
   }, icon('settings', 20), t('settings'));
 }
+function profileButton() {
+  return button('nav-item profile-name', e => {
+    e.currentTarget.closest('dialog')?.close();
+    const input = el('input', 'searchbox');
+    input.maxLength = 32;
+    input.required = true;
+    input.value = profile;
+    input.setAttribute('aria-label', t('profileName'));
+    const submit = el('button', 'btn primary', t('save'));
+    const form = el('form', 'settings-content', input, submit);
+    const dialog = modal(t('profileName'), form);
+    input.focus();
+    input.select();
+    form.onsubmit = event => {
+      event.preventDefault();
+      const name = input.value.trim().normalize('NFC');
+      if (!name) { input.focus(); return; }
+      dispose?.(true); dispose = null;
+      selectProfile(name);
+      dialog.close();
+      history.replaceState(null, '', '#/progress');
+      route(false);
+    };
+  }, icon('device', 20), profile || t('profileName'));
+}
 function sidebar(mobile = false) {
   const logo = el('img'); logo.src = './mark.svg'; logo.alt = ''; logo.width = logo.height = 38;
   const brand = link('#/library', 'brand', logo, 'juzqadam');
@@ -92,7 +117,7 @@ function sidebar(mobile = false) {
       el('div', 'side-value', ratio(done, catalog.length)),
       meter, el('span', 'side-caption', t('testsCompleted'))));
   }
-  foot.append(settingsButton(mobile));
+  foot.append(profileButton(), settingsButton(mobile));
   if (mobile) return el('div', 'mobile-nav', navigation(true), foot);
   document.getElementById('sidebar').replaceChildren(brand, navigation(), foot);
 }
@@ -238,6 +263,6 @@ window.addEventListener('storage', e => {
   const key = storageKey(e);
   if (key === null && e.key !== null) return;
   if (e.key === null || (activeId && key === attemptKey(activeId))) route(false, false);
-  else if (!activeId && !document.querySelector('dialog[open]') && (key === 'favorites' || key?.startsWith('attempt:'))) route(false, false);
+  else if (!activeId && !document.querySelector('dialog[open]') && (key?.endsWith('favorites') || key?.includes('attempt:'))) route(false, false);
 });
 route(true, false);
