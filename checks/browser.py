@@ -193,11 +193,11 @@ def run_viewport(browser, engine, width, url, catalog):
         assert "skipped" in page.locator(".number").nth(2).get_attribute("class")
         page.get_by_role("button", name="Назад", exact=True).click()
         expect(page.locator(".current-count")).to_have_text("Вопрос 3 из 12")
-        page.get_by_role("button", name="Завершить тест", exact=True).click()
+        page.get_by_role("button", name="Завершить", exact=True).click()
         expect(page.get_by_role("dialog")).to_contain_text("10 вопросов")
         page.get_by_role("button", name="Вернуться к тесту").click()
         expect(page.get_by_role("dialog")).to_have_count(0)
-        page.get_by_role("button", name="Завершить тест", exact=True).click()
+        page.get_by_role("button", name="Завершить", exact=True).click()
         page.get_by_role("dialog").get_by_role("button", name="Завершить", exact=True).click()
         expect(page.locator(".score-ring")).to_have_text("8%")
         assert page.locator(".result-numbers strong").all_text_contents()[:3] == ["1","1","10"]
@@ -213,7 +213,7 @@ def run_viewport(browser, engine, width, url, catalog):
         page.get_by_role("button", name="Повторить ошибки").click()
         expect(page.locator(".current-count")).to_have_text("Вопрос 1 из 11")
         assert "output" not in state(page)["order"]
-        page.get_by_role("button", name="Завершить тест", exact=True).click()
+        page.get_by_role("button", name="Завершить", exact=True).click()
         page.get_by_role("dialog").get_by_role("button", name="Завершить", exact=True).click()
         page.get_by_role("button", name="Пройти заново").click()
         expect(page.locator(".progress-line strong")).to_have_text("0 из 12")
