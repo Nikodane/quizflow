@@ -106,7 +106,7 @@ document.addEventListener('keydown', e => {
   if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector('dialog[open]') &&
       !e.target.closest('input, select, textarea, [contenteditable]')) {
     const input = main.querySelector('input[type=search]');
-    if (input) { e.preventDefault(); input.focus(); }
+    if (input) { e.preventDefault(); if (input.closest("[hidden]")) main.querySelector("[aria-controls=catalog-search]").click(); input.focus(); }
   }
 });
 
