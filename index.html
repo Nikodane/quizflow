@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ru">
+<html lang="kk">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f8f9fc">
-  <meta name="description" content="QuizFlow — библиотека учебных тестов для самостоятельной практики.">
-  <title>Библиотека тестов · QuizFlow</title>
+  <meta name="description" content="juzqadam — библиотека учебных тестов для самостоятельной практики.">
+  <title>Тесттер кітапханасы · juzqadam</title>
   <link rel="icon" type="image/svg+xml" href="./mark.svg">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
@@ -15,14 +15,15 @@
   <aside id="sidebar" class="sidebar" aria-label="Панель навигации"></aside>
   <div class="workspace">
     <header class="topbar">
-      <a class="mobile-brand brand" href="#/library"><img src="./mark.svg" width="33" height="33" alt="">QuizFlow</a>
+      <a class="mobile-brand brand" href="#/library"><img src="./mark.svg" width="33" height="33" alt="">juzqadam</a>
       <div class="crumb"><svg width="17" height="17" aria-hidden="true"><use href="./icons.svg#panel"></use></svg><span>Моё пространство</span><span class="slash">/</span><strong id="crumb">Библиотека</strong></div>
-      <span id="device" class="device-status"></span>
+      <div id="language" class="lang-switch" role="group" aria-label="Интерфейс тілі"><button type="button" lang="kk">ҚАЗ</button><button type="button" lang="ru">РУС</button></div>
       <button type="button" id="menu" class="icon-button mobile-menu" aria-label="Открыть меню"><svg width="23" height="23" aria-hidden="true"><use href="./icons.svg#menu"></use></svg></button>
     </header>
-    <main id="main" tabindex="-1"><p class="loading" role="status">Загружается библиотека…</p></main>
+    <p id="device" class="storage-warning" role="status" hidden></p>
+    <main id="main" tabindex="-1"><p class="loading" role="status">Кітапхана жүктелуде…</p></main>
   </div>
   <div id="announce" class="sr-only" role="status" aria-live="polite"></div>
-  <noscript>Включите JavaScript, чтобы загрузить библиотеку и пройти тест.</noscript>
+  <noscript>JavaScript қосыңыз / Включите JavaScript.</noscript>
 </body>
 </html>

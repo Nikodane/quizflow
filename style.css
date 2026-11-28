@@ -296,3 +296,14 @@ progress::-moz-progress-bar { background: var(--blue); border-radius: 20px; }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+.lang-switch { display: inline-flex; align-items: center; margin-left: auto; background: #eff3fa; border-radius: 10px; padding: 2px; }
+.lang-switch button { min-width: 44px; min-height: 44px; padding: 3px 6px; border-radius: 8px; font-weight: 650; font-size: .78rem; }
+.lang-switch [aria-pressed=true] { background: white; color: var(--blue); box-shadow: 0 1px 3px #19243a22; }
+.storage-warning { padding: 6px 16px; color: #824600; }
+.exam-info { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 8px 0; font-size: .82rem; }
+.quiz-card .exam-info { color: var(--muted); }
+.quiz-card h3 + .card-meta { margin-top: 8px; }
+.page-intro:has(>h1:only-child) { margin-bottom: 14px; }
+.featured:not(:has(.feature-desc)) { min-height: 0; }
+.featured h2 + .feature-actions { margin-top: 12px; }
+.sort-control,.version-control { min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: white; padding: 5px 10px; max-width: 100%; margin: 8px 0 2px; }

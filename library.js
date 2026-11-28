@@ -1,23 +1,34 @@
+import { locale, t, ratio } from './i18n.js';
 import { el, icon, button, link, words, questionCount, subjectBadge, emptyState } from './ui.js';
 import { favorites, progress, save } from './store.js';
 
-const testWords = n => words(n, 'тест', 'теста', 'тестов');
-const routeTo = (entry, state) => '#/' + (state === 'finished' ? 'results/' : 'test/') + entry.id;
-const actionText = state => ({ active: 'Продолжить', finished: 'Результат', updated: 'Открыть' })[state] ?? 'Начать';
-const statusText = p => !p ? 'Не начат' : p.state === 'updated' ? 'Обновлён' : p.state === 'finished' ?
-  (p.practice ? 'Повторение завершено' : 'Завершён') : `${p.done} из ${p.total} отвечено`;
+import { groupsOf, examInfo, recommend, dateOrder } from './exams.js';
 
-function card(entry, stars, onToggle) {
+const standardDescriptions = new Set(['Емтиханға дайындық', 'Подготовка к экзамену', 'Подготовка к экзамену по дисциплине']);
+function description(entry, cls) {
+  const value = entry.description?.trim();
+  if (!value || standardDescriptions.has(value)) return null;
+  const node = el('p', cls, value);
+  node.lang = entry.language;
+  return node;
+}
+const testWords = n => locale === 'kk' ? n + ' тест' : words(n, 'тест', 'теста', 'тестов');
+const routeTo = (entry, state) => '#/' + (state === 'finished' ? 'results/' : 'test/') + entry.id;
+const actionText = state => ({ active: t('continue'), finished: t('result'), updated: t('open') })[state] ?? t('start');
+const statusText = p => !p ? t('notStarted') : p.state === 'updated' ? t('updated') : p.state === 'finished' ?
+  (p.practice ? t('practiceDone') : t('finished')) : (locale === 'kk' ? ratio(p.done, p.total) + ' жауап берілді' : ratio(p.done, p.total) + ' отвечено');
+
+function card(entry, stars, onToggle, display, picker) {
   const p = progress(entry);
   const star = button('icon-button bookmark', () => onToggle(entry, star));
   paintStar(star, stars.has(entry.id), entry.title);
-  const title = el('h3', '', link(routeTo(entry, p?.state), 'title-link', entry.title));
-  const desc = el('p', 'card-desc', entry.description);
-  title.lang = desc.lang = entry.language;
+  const title = el('h3', '', link(routeTo(entry, p?.state), 'title-link', display.title));
+  const desc = description(display, 'card-desc');
+  title.lang = display.language;
   const state = el('span', 'card-state ' + (p?.state ?? ''), el('i', 'status-dot'), statusText(p));
   return el('article', 'quiz-card',
-    el('div', 'card-top', subjectBadge(entry.subject), star),
-    el('span', 'subject-label', entry.subject), title, desc,
+    el('div', 'card-top', subjectBadge(display.subject), star),
+    el('span', 'subject-label', display.subject), title, desc, examInfo(entry), picker,
     el('div', 'card-meta', el('span', 'inline-icon', icon('stack', 15), questionCount(entry.count)), state),
     el('div', 'card-foot', link(routeTo(entry, p?.state), 'card-action', actionText(p?.state), icon('arrow', 16))));
 }
@@ -25,8 +36,8 @@ function card(entry, stars, onToggle) {
 function paintStar(node, saved, title) {
   node.replaceChildren(icon(saved ? 'saved' : 'bookmark', 19));
   node.setAttribute('aria-pressed', String(saved));
-  node.setAttribute('aria-label', (saved ? 'Убрать из избранного' : 'В избранное') + ' — ' + title);
-  node.title = saved ? 'Убрать из избранного' : 'В избранное';
+  node.setAttribute('aria-label', (saved ? t('unstar') : t('star')) + ' — ' + title);
+  node.title = saved ? t('unstar') : t('star');
 }
 
 function sampleLine(line) {
@@ -39,11 +50,11 @@ function sampleLine(line) {
   return code;
 }
 
-function featured(entry) {
+function featured(entry, display = entry) {
   const p = progress(entry);
-  const title = el('h2', '', entry.title);
-  const desc = el('p', 'feature-desc', entry.description);
-  title.lang = desc.lang = entry.language;
+  const title = el('h2', '', display.title);
+  const desc = description(display, 'feature-desc');
+  title.lang = display.language;
   const action = actionText(p?.state);
   const preview = el('div', 'preview');
   if (entry.sample) {
@@ -56,15 +67,15 @@ function featured(entry) {
     }
     preview.append(el('div', 'code-window',
       el('div', 'code-bar', el('span', 'window-dots', el('i'), el('i'), el('i')),
-        el('span', 'code-name', entry.filename ?? 'Пример')), code));
+        el('span', 'code-name', entry.filename ?? t('example'))), code));
   } else {
     preview.append(el('div', 'code-window feature-subject', subjectBadge(entry.subject),
       el('strong', '', entry.subject), el('span', '', questionCount(entry.count))));
   }
   return el('section', 'featured', el('div', 'featured-copy',
-    el('span', 'feature-label', icon('star', 15), 'Рекомендуем'), title, desc,
+    el('span', 'feature-label', icon('star', 15), t('recommend')), title, desc, examInfo(entry),
     el('div', 'feature-actions', link(routeTo(entry, p?.state), 'btn hero-btn',
-      icon(p?.state === 'finished' ? 'chart' : 'play', 16), action === 'Начать' ? 'Начать тест' : action),
+      icon(p?.state === 'finished' ? 'chart' : 'play', 16), action === t('start') ? t('startTest') : action),
     el('span', 'feature-count', icon('stack', 16), questionCount(entry.count)))), preview);
 }
 
@@ -74,48 +85,66 @@ export function renderLibrary(main, catalog, page, query, announce) {
   const fav = page === 'favorites';
   let search = query.get('q') ?? '';
   let subject = query.get('subject') ?? '';
-  const name = library ? 'Библиотека тестов' : fav ? 'Избранное' : 'Мой прогресс';
-  const sub = library ? 'Выберите тему и проверьте свои знания.' : fav ? 'Тесты, которые вы сохранили для практики.' :
-    'Последние попытки и результаты по каждому тесту.';
-  main.replaceChildren(el('div', 'page-intro', el('h1', '', name), el('p', '', sub)));
+  const name = library ? t('libraryTitle') : fav ? t('favorites') : t('progress');
+  const sub = library ? null : fav ? t('favSub') :
+    t('progressSub');
+  main.replaceChildren(el('div', 'page-intro', el('h1', '', name), sub && el('p', '', sub)));
   const source = () => library ? catalog : fav ? catalog.filter(e => starred.has(e.id)) :
     catalog.filter(e => progress(e)).sort((a, b) => (progress(b).updated ?? 0) - (progress(a).updated ?? 0));
   if (!catalog.length || !source().length) {
     main.append(emptyState(library ? 'book' : fav ? 'bookmark' : 'chart',
-      library ? 'Библиотека пока пуста' : fav ? 'Пока нет избранных тестов' : 'Здесь появятся ваши попытки',
-      library ? 'После добавления первого файла тест появится в каталоге.' :
-        fav ? 'Нажмите закладку на карточке нужного теста.' : 'Начните любой тест в библиотеке.',
-      library ? null : link('#/library', 'btn primary', 'В библиотеку', icon('arrow', 16))));
+      library ? t('emptyLibrary') : fav ? t('emptyFav') : t('emptyProgress'),
+      library ? t('emptyLibraryHint') :
+        fav ? t('emptyFavHint') : t('emptyProgressHint'),
+      library ? null : link('#/library', 'btn primary', t('toLibrary'), icon('arrow', 16))));
     return;
   }
-  if (library) main.append(featured(catalog.find(e => e.featured) ?? catalog[0]));
+  const choices = new Map();
+  const preferred = recommend(catalog, progress);
+  if (library) {
+    const group = groupsOf(catalog, locale).find(g => g.versions.includes(preferred));
+    const target = progress(preferred) ? preferred : group.display;
+    main.append(featured(target, group.display));
+  }
   const section = el('section', 'catalog');
   const count = el('span', 'count');
   const input = el('input');
   input.type = 'search';
   input.name = 'q';
   input.autocomplete = 'off';
-  input.placeholder = 'Найти тест…';
-  input.setAttribute('aria-label', 'Поиск тестов');
+  input.placeholder = t('find');
+  input.setAttribute('aria-label', t('search'));
   input.value = search;
   const shortcut = el('kbd', '', '/');
   shortcut.setAttribute('aria-hidden', 'true');
   const searchBox = el('label', 'searchbox', icon('search', 17), input, shortcut);
-  const label = library ? 'Каталог тестов' : fav ? 'Сохранённые тесты' : 'Ваши попытки';
+  const label = library ? t('catalog') : fav ? t('savedTests') : t('attempts');
   section.append(el('div', 'catalog-head', el('div', 'heading-count', el('h2', '', label), count), searchBox));
   const subjects = [...new Set(source().map(e => e.subject))];
   if (!subjects.includes(subject)) subject = '';
   const filters = el('div', 'filters');
   filters.setAttribute('role', 'group');
-  filters.setAttribute('aria-label', 'Фильтр по предметам');
+  filters.setAttribute('aria-label', t('filterSubject'));
   const grid = el('div', 'card-grid');
   const info = el('span', 'sr-only');
   info.setAttribute('role', 'status');
+  let byDate = query.get('sort') !== 'catalog';
+  if (library && groupsOf(catalog, locale).length > 1 && catalog.some(e => e['exam-date'])) {
+    const sort = el('select', 'sort-control');
+    sort.setAttribute('aria-label', t('sort'));
+    for (const [value, label] of [['date', t('byDate')], ['catalog', t('byCatalog')]]) {
+      const option = el('option', '', label); option.value = value; sort.append(option);
+    }
+    sort.value = byDate ? 'date' : 'catalog';
+    sort.onchange = () => { byDate = sort.value === 'date'; syncUrl(); draw(); };
+    section.append(sort);
+  }
   section.append(filters, grid, info);
   main.append(section);
 
   function syncUrl() {
     const searchParams = new URLSearchParams();
+    if (!byDate) searchParams.set('sort', 'catalog');
     if (search) searchParams.set('q', search);
     if (subject) searchParams.set('subject', subject);
     const params = searchParams.toString();
@@ -129,7 +158,7 @@ export function renderLibrary(main, catalog, page, query, announce) {
     starred.clear();
     for (const id of current) starred.add(id);
     paintStar(trigger, adding, entry.title);
-    announce(adding ? 'Тест добавлен в избранное' : 'Тест удалён из избранного');
+    announce(adding ? t('added') : t('removed'));
     if (fav) {
       if (!source().length) renderLibrary(main, catalog, page, new URLSearchParams(), announce);
       else draw();
@@ -138,13 +167,32 @@ export function renderLibrary(main, catalog, page, query, announce) {
   }
   function draw() {
     const needle = search.trim().toLocaleLowerCase();
-    const shown = source().filter(e => (!subject || e.subject === subject) &&
-      [e.title, e.subject, e.description].some(s => s.toLocaleLowerCase().includes(needle)));
+    const shown = groupsOf(source(), locale).filter(g => g.versions.some(e => (!subject || e.subject === subject) &&
+      [e.title, e.subject, e.description ?? ''].some(s => s.toLocaleLowerCase().includes(needle))));
+    if (byDate && library) {
+      const now = new Date();
+      shown.sort((a,b) => dateOrder(a.display, now) - dateOrder(b.display, now));
+    }
     count.textContent = String(shown.length);
-    info.textContent = 'В каталоге ' + testWords(shown.length);
-    grid.replaceChildren(...shown.map(e => card(e, starred, onToggle)));
-    if (!shown.length) grid.append(emptyState('search', 'Ничего не найдено', 'Попробуйте другой запрос или предмет.',
-      button('btn secondary', () => { input.value = search = subject = ''; controls(); syncUrl(); draw(); input.focus(); }, 'Сбросить фильтры')));
+    info.textContent = t('catalog') + ' · ' + testWords(shown.length);
+    grid.replaceChildren(...shown.map(({display, versions}) => {
+      const entry = versions.find(v => v.id === choices.get(display.id)) ?? display;
+      let picker;
+      if (versions.length > 1) {
+        picker = el('select', 'version-control');
+        picker.setAttribute('aria-label', t('questionLang'));
+        const names = new Intl.DisplayNames([locale], {type: 'language'});
+        for (const v of versions) {
+          const name = { kk: 'Қазақша', ru: 'Русский', en: 'English' }[v.language] ?? names.of(v.language);
+          const option = el('option', '', name); option.value = v.id; picker.append(option);
+        }
+        picker.value = entry.id;
+        picker.onchange = () => { choices.set(display.id, picker.value); draw(); grid.querySelectorAll('.version-control').forEach(s => { if (s.value === choices.get(display.id)) s.focus(); }); };
+      }
+      return card(entry, starred, onToggle, display, picker);
+    }));
+    if (!shown.length) grid.append(emptyState('search', t('nothing'), t('nothingHint'),
+      button('btn secondary', () => { input.value = search = subject = ''; controls(); syncUrl(); draw(); input.focus(); }, t('reset'))));
   }
   function controls() {
     filters.replaceChildren();
@@ -153,21 +201,21 @@ export function renderLibrary(main, catalog, page, query, announce) {
       const pick = button('chip', () => {
         subject = item; syncUrl(); controls(); draw();
         [...filters.querySelectorAll('button')].find(b => b.getAttribute('aria-pressed') === 'true')?.focus({ preventScroll: true });
-      }, item || 'Все предметы');
+      }, item || t('subjects'));
       pick.setAttribute('aria-pressed', String(item === subject));
       filters.append(pick);
     }
     if (subjects.length > 3) {
       const select = el('select');
       select.name = 'subject';
-      select.setAttribute('aria-label', 'Ещё предметы');
-      const option = el('option', '', 'Ещё');
+      select.setAttribute('aria-label', t('moreSubjects'));
+      const option = el('option', '', t('more'));
       option.value = '';
       select.append(option);
       for (const s of subjects.slice(3)) { const o = el('option', '', s); o.value = s; select.append(o); }
       const extra = subject && !pinned.includes(subject);
       select.value = extra ? subject : '';
-      const other = el('label', 'more-chip' + (extra ? ' active' : ''), el('span', '', extra ? subject : 'Ещё'), icon('down', 13), select);
+      const other = el('label', 'more-chip' + (extra ? ' active' : ''), el('span', '', extra ? subject : t('more')), icon('down', 13), select);
       select.addEventListener('change', () => { subject = select.value; syncUrl(); controls(); draw(); filters.querySelector('select').focus({ preventScroll: true }); });
       filters.append(other);
     }
