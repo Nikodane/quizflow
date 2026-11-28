@@ -128,6 +128,16 @@ def run_viewport(browser, engine, width, url, catalog):
         expect(page.locator("html")).to_have_attribute("lang", "kk")
         page.get_by_role("button", name="РУС", exact=True).click()
         expect(page.locator(".quiz-card")).to_have_count(len(catalog))
+        if width <= 430:
+            # WinCairo touch coordinates do not account for host display scaling.
+            press = "click" if engine == "webkit" and sys.platform == "win32" else "tap"
+            getattr(page.locator("#menu"), press)()
+            drawer = page.locator(".menu-dialog[open]")
+            expect(drawer.locator(".side-progress")).to_be_visible()
+            box = drawer.bounding_box()
+            assert abs(box["x"]) <= 1 and box["width"] < width
+            getattr(drawer.locator(".dialog-head button"), press)()
+            expect(drawer).to_have_count(0)
         assert not any("/data/" in path for path in requests)
         assert not any(path.endswith("/player.js") for path in requests)
         assert all(path.startswith(PREFIX) for path in requests)

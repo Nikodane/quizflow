@@ -80,7 +80,7 @@ function settingsButton(mobile = false) {
     settings();
   }, icon('settings', 20), t('settings'));
 }
-function sidebar() {
+function sidebar(mobile = false) {
   const logo = el('img'); logo.src = './mark.svg'; logo.alt = ''; logo.width = logo.height = 38;
   const brand = link('#/library', 'brand', logo, 'juzqadam');
   const foot = el('div', 'sidebar-foot');
@@ -92,11 +92,14 @@ function sidebar() {
       el('div', 'side-value', ratio(done, catalog.length)),
       meter, el('span', 'side-caption', t('testsCompleted'))));
   }
-  foot.append(settingsButton());
+  foot.append(settingsButton(mobile));
+  if (mobile) return el('div', 'mobile-nav', navigation(true), foot);
   document.getElementById('sidebar').replaceChildren(brand, navigation(), foot);
 }
 document.getElementById('menu').addEventListener('click', () => {
-  modal('juzqadam', el('div', 'mobile-nav', navigation(true), settingsButton(true)), { cls: 'menu-dialog' });
+  const brand = document.querySelector('.mobile-brand').cloneNode(true);
+  const drawer = modal(brand, sidebar(true), { cls: 'menu-dialog' });
+  brand.addEventListener('click', () => drawer.close());
 });
 document.querySelector('.skip').addEventListener('click', e => { e.preventDefault(); main.focus(); main.scrollIntoView(); });
 document.addEventListener('keydown', e => {

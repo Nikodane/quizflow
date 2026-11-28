@@ -247,17 +247,21 @@ progress::-moz-progress-bar { background: var(--blue); border-radius: 20px; }
   .device-status:not(.warning) { margin-left: auto; }
   .result-numbers { grid-template-columns: repeat(4,minmax(0,1fr)); }
 }
+.sidebar-foot { margin-top: auto; padding-top: 34px; }
+.side-progress { margin: 0 2px 15px; padding: 15px; border: 1px solid #dce4f2; border-radius: 13px; background: linear-gradient(140deg,#f4f7ff,#fbfcff); }
+.side-title { display: flex; align-items: center; gap: 7px; color: #384965; font-size: .8rem; font-weight: 600; }
+.side-title .icon { color: var(--blue); }
+.side-value { margin: 10px 0 7px; font-size: .87rem; color: var(--muted); }
+.side-value strong { font-size: 1.27rem; color: var(--ink); }
+.side-caption { display: block; color: var(--muted); font-size: .72rem; margin-top: 7px; }
+.settings-link { border-top: 1px solid var(--line); border-radius: 0; }
+
+.menu-dialog[open] { position: fixed; inset: 0 auto 0 0; margin: 0; width: min(290px, 88vw); height: 100%; height: 100dvh; max-height: none; display: flex; flex-direction: column; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); border-radius: 0; }
+.menu-dialog .mobile-nav { flex: 1; display: flex; flex-direction: column; }
+.menu-dialog .brand { display: inline-flex; }
 @media (min-width: 1000px) {
   .sidebar { position: fixed; z-index: 2; inset: 0 auto 0 0; width: var(--side); display: flex; flex-direction: column; padding: 23px 16px 16px; background: #fff; border-right: 1px solid var(--line); overflow-y: auto; }
   .sidebar > .brand { align-self: flex-start; margin: 0 0 36px 10px; }
-  .sidebar-foot { margin-top: auto; padding-top: 34px; }
-  .side-progress { margin: 0 2px 15px; padding: 15px; border: 1px solid #dce4f2; border-radius: 13px; background: linear-gradient(140deg,#f4f7ff,#fbfcff); }
-  .side-title { display: flex; align-items: center; gap: 7px; color: #384965; font-size: .8rem; font-weight: 600; }
-  .side-title .icon { color: var(--blue); }
-  .side-value { margin: 10px 0 7px; font-size: .87rem; color: var(--muted); }
-  .side-value strong { font-size: 1.27rem; color: var(--ink); }
-  .side-caption { display: block; color: var(--muted); font-size: .72rem; margin-top: 7px; }
-  .settings-link { border-top: 1px solid var(--line); border-radius: 0; }
   .workspace { margin-left: var(--side); }
   .topbar { padding: 0 clamp(28px,3.3vw,54px); min-height: 64px; }
   .mobile-brand,.mobile-menu { display: none; }
