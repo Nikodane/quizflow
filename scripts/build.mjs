@@ -34,7 +34,9 @@ export async function build(root = project, checkOnly = false) {
   const ids = new Map();
   const groups = new Map();
   for await (const file of quizFiles(sources)) {
-    const { data, idLine, groupLine } = parseQuiz(await readFile(path.join(sources, file)), file);
+    const bytes = await readFile(path.join(sources, file));
+    if (bytes.length === 0) continue;
+    const { data, idLine, groupLine } = parseQuiz(bytes, file);
     if (ids.has(data.id)) throw new Error(`${file}:${idLine}: @id «${data.id}» уже встречается в ${ids.get(data.id)}`);
     ids.set(data.id, `${file}:${idLine}`);
     const { questions, ...metadata } = data;
