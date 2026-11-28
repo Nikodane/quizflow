@@ -335,3 +335,5 @@ progress::-moz-progress-bar { background: var(--blue); border-radius: 20px; }
 
 [data-grade=right] .answer:has(:checked) { background: #e9f6ee; border-color: var(--green); }
 [data-grade=wrong] .answer:has(:checked) { background: #fff0ed; border-color: #a04430; }
+
+.player-footer > :only-child { grid-column: 1 / -1; }

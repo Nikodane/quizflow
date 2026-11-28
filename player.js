@@ -1,8 +1,8 @@
-import { examInfo } from './exams.js?v=8fcec99040159f8e6b1b';
-import { locale, t, ratio, questionNumber, quizTitle, titleLanguage } from './i18n.js?v=8fcec99040159f8e6b1b';
-import { el, icon, button, link, words, questionCount, modal, choiceButtons, modes } from './ui.js?v=8fcec99040159f8e6b1b';
-import { answered, clock, selected, setAnswer, visit, grade, result, completions } from './model.js?v=8fcec99040159f8e6b1b';
-import { saveAttempt } from './store.js?v=8fcec99040159f8e6b1b';
+import { examInfo } from './exams.js?v=3fc7dd2017a7a6d18ad0';
+import { locale, t, ratio, questionNumber, quizTitle, titleLanguage } from './i18n.js?v=3fc7dd2017a7a6d18ad0';
+import { el, icon, button, link, words, questionCount, modal, choiceButtons, modes } from './ui.js?v=3fc7dd2017a7a6d18ad0';
+import { answered, clock, selected, setAnswer, visit, grade, result, completions } from './model.js?v=3fc7dd2017a7a6d18ad0';
+import { saveAttempt } from './store.js?v=3fc7dd2017a7a6d18ad0';
 
 function breadcrumb() {
   return link('#/library', 'return-link', icon('back', 17), t('toLibrary'));
@@ -67,8 +67,9 @@ export function play(main, entry, quiz, a, onFinish) {
   const workspace = main.parentElement;
   const phone = matchMedia('(max-width: 679px)');
   function placeFooter() {
-    const docked = phone.matches && a.mode === 'focus';
+    const docked = phone.matches;
     workspace.classList.toggle('docked', docked);
+    footer.replaceChildren(...(a.mode === 'scroll' ? [end] : [prev, end, next]));
     const parent = docked ? workspace : column;
     if (footer.parentElement !== parent) parent.append(footer);
   }
