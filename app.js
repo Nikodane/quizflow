@@ -1,8 +1,8 @@
-import { setLocale, locale, t, ratio, quizTitle } from './i18n.js?v=842bb1f1077cb69a581f';
-import { el, icon, link, button, emptyState, modal, choiceButtons, modes } from './ui.js?v=842bb1f1077cb69a581f';
-import { newAttempt, validAttempt, result } from './model.js?v=842bb1f1077cb69a581f';
-import { read, persistent, preferences, loadAttempt, saveAttempt, progress, save, storageKey, attemptKey, profile, selectProfile } from './store.js?v=842bb1f1077cb69a581f';
-import { renderLibrary } from './library.js?v=842bb1f1077cb69a581f';
+import { setLocale, locale, t, ratio, quizTitle } from './i18n.js?v=21e6d7b39e471a72b5eb';
+import { el, icon, link, button, emptyState, modal, choiceButtons, modes } from './ui.js?v=21e6d7b39e471a72b5eb';
+import { newAttempt, validAttempt, completions, result } from './model.js?v=21e6d7b39e471a72b5eb';
+import { read, persistent, preferences, loadAttempt, saveAttempt, progress, save, storageKey, attemptKey, profile, selectProfile } from './store.js?v=21e6d7b39e471a72b5eb';
+import { renderLibrary } from './library.js?v=21e6d7b39e471a72b5eb';
 
 const main = document.querySelector('main');
 const routes = () => [['library', t('library'), 'library'], ['favorites', t('favorites'), 'bookmark'], ['progress', t('progress'), 'chart']];
@@ -106,7 +106,7 @@ function profileButton() {
   }, icon('device', 20), profile || t('profileName'));
 }
 function sidebar(mobile = false) {
-  const logo = el('img'); logo.src = './mark.svg?v=842bb1f1077cb69a581f'; logo.alt = ''; logo.width = logo.height = 38;
+  const logo = el('img'); logo.src = './mark.svg?v=21e6d7b39e471a72b5eb'; logo.alt = ''; logo.width = logo.height = 38;
   const brand = link('#/library', 'brand', logo, 'juzqadam');
   const foot = el('div', 'sidebar-foot');
   if (catalog?.length) {
@@ -172,7 +172,9 @@ function locationParts() {
   return { page: page || 'library', id, extra, query: new URLSearchParams(pos < 0 ? '' : hash.slice(pos + 1)) };
 }
 function openAttempt(entry, quiz, subset) {
-  saveAttempt(newAttempt(quiz, preferences(), subset));
+  const attempt = newAttempt(quiz, preferences(), subset);
+  attempt.runs = completions(loadAttempt(entry.id));
+  saveAttempt(attempt);
   const url = '#/test/' + entry.id;
   if (location.hash === url) route(); else location.hash = url;
 }
@@ -231,7 +233,7 @@ async function route(store = true, focus = true, refreshMissing = true) {
     } else if (!extra && (page === 'test' || page === 'results') && entry) {
       main.replaceChildren(el('p', 'loading', t('loadQuiz')));
       const cached = lastQuiz?.id === entry.id && lastQuiz.revision === entry.revision;
-      const [quiz, player] = await Promise.all([cached ? lastQuiz : json('./' + entry.url, signal), import('./player.js?v=842bb1f1077cb69a581f')]);
+      const [quiz, player] = await Promise.all([cached ? lastQuiz : json('./' + entry.url, signal), import('./player.js?v=21e6d7b39e471a72b5eb')]);
       if (generation !== token) return;
       if (!validQuiz(quiz, entry)) throw new Error('quiz');
       lastQuiz = quiz;

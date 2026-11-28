@@ -1,8 +1,8 @@
-import { locale, t, ratio, quizTitle, titleLanguage } from './i18n.js?v=842bb1f1077cb69a581f';
-import { el, icon, button, link, words, questionCount, subjectBadge, emptyState } from './ui.js?v=842bb1f1077cb69a581f';
-import { favorites, progress, saveFavorites } from './store.js?v=842bb1f1077cb69a581f';
+import { locale, t, ratio, quizTitle, titleLanguage } from './i18n.js?v=21e6d7b39e471a72b5eb';
+import { el, icon, button, link, words, questionCount, subjectBadge, emptyState } from './ui.js?v=21e6d7b39e471a72b5eb';
+import { favorites, progress, saveFavorites } from './store.js?v=21e6d7b39e471a72b5eb';
 
-import { groupsOf, examCountdown, recommend, dateOrder } from './exams.js?v=842bb1f1077cb69a581f';
+import { groupsOf, examCountdown, recommend, dateOrder } from './exams.js?v=21e6d7b39e471a72b5eb';
 
 const standardDescriptions = new Set(['Емтиханға дайындық', 'Подготовка к экзамену', 'Подготовка к экзамену по дисциплине']);
 function description(entry, cls) {
