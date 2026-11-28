@@ -61,7 +61,7 @@ export function play(main, entry, quiz, a, onFinish) {
   const body = el('div', 'question-list');
   const prev = button('btn secondary', () => go(a.current - 1, true), icon('back', 16), t('back'));
   const next = button('btn primary', () => go(a.current + 1, true), t('next'), icon('arrow', 16));
-  const end = button('btn secondary', confirmFinish, icon('flag', 17), t('finish'));
+  const end = button('btn finish', confirmFinish, icon('flag', 17), t('finish'));
   const footer = el('div', 'player-footer', prev, end, next);
   const column = el('div', 'question-column', el('div', 'question-toolbar', counter, modeSwitch), body, footer);
   const workspace = main.parentElement;
@@ -231,7 +231,7 @@ export function play(main, entry, quiz, a, onFinish) {
     const remaining = a.order.length - answered(a);
     if (!remaining) { finish(); return; }
     const cancel = button('btn secondary', () => d.close(), t('returnTest'));
-    const submit = button('btn primary', () => { d.close(); finish(); }, t('finish'));
+    const submit = button('btn finish', () => { d.close(); finish(); }, t('finish'));
     const d = modal(t('finishConfirm'), el('div', '', el('p', 'dialog-text',
       locale === 'kk' ? remaining + ' сұрақ жауапсыз қалды. Тестке оралып, жауап бере аласыз.' : 'Без ответа ' + words(remaining, 'вопрос', 'вопроса', 'вопросов') + '. Вы можете вернуться и дополнить ответы.'),
       el('div', 'dialog-actions', cancel, submit)));
