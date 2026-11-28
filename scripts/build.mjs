@@ -19,16 +19,27 @@ export async function build(root = project, checkOnly = false) {
   const sources = path.join(root, 'tests');
   const quizzes = [];
   const ids = new Map();
+  const groups = new Map();
   for await (const file of quizFiles(sources)) {
-    const { data, idLine } = parseQuiz(await readFile(path.join(sources, file)), file);
+    const { data, idLine, groupLine } = parseQuiz(await readFile(path.join(sources, file)), file);
     if (ids.has(data.id)) throw new Error(`${file}:${idLine}: @id «${data.id}» уже встречается в ${ids.get(data.id)}`);
     ids.set(data.id, `${file}:${idLine}`);
     const { questions, ...metadata } = data;
-    const revision = digest(JSON.stringify(data));
-    const url = `data/${data.id}.${revision}.json`;
+    const { 'exam-date': date, 'translation-group': group, ...attemptContent } = data;
+    if (group) {
+      const versions = groups.get(group) ?? new Map();
+      const language = Intl.getCanonicalLocales(data.language)[0];
+      if (versions.has(language)) throw new Error(`${file}:${groupLine}: повтор языка ${language} в группе ${group}`);
+      if (versions.size && versions.values().next().value !== date) throw new Error(`${file}:${groupLine}: разные даты экзамена в группе ${group}`);
+      versions.set(language, date);
+      groups.set(group, versions);
+    }
+    const revision = digest(JSON.stringify(attemptContent));
+    const asset = digest(JSON.stringify(data));
+    const url = `data/${data.id}.${asset}.json`;
     quizzes.push({
-      entry: { ...metadata, revision, count: questions.length, url },
-      body: { id: data.id, revision, questions }
+      entry: { ...metadata, revision, ...(asset !== revision && { asset }), count: questions.length, url },
+      body: { id: data.id, revision, 'exam-date': date, 'translation-group': group, questions }
     });
   }
   if (checkOnly) return quizzes.length;

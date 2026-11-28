@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { parseQuiz } from '../scripts/quiz.mjs';
 import { build } from '../scripts/build.mjs';
+import { daysUntil, examStatus, groupsOf, recommend } from '../web/exams.js';
 import { defaults, newAttempt, validAttempt, selected, setAnswer, visit, result, clock } from '../web/model.js';
 
 const header = '@title: Тест\n@subject: Пән\n@description: A small quiz\n@language: kk\n@version: 1\n';
@@ -12,6 +13,43 @@ const body = '---\n? [one] Сұрақ?\n| Second line\n- A\n+ B\n? Choose two\n+
 const source = header + body;
 const parse = text => parseQuiz(Buffer.from(text), 'nested/test.quiz.txt').data;
 const quiz = { ...parse(source), revision: 'v1' };
+
+test('необязательное описание, календарные даты и группы', async t => {
+  const plain = source.replace('@description: A small quiz\n', '');
+  assert.equal(parse(plain).description, undefined);
+  assert.equal(parse(source).description, 'A small quiz');
+  for (const date of ['2025-02-29', '2026-13-01', '26-2-1', '2026-02-30']) {
+    assert.throws(() => parse('@exam-date: ' + date + '\n' + plain), /test.quiz.txt:1:/);
+  }
+  assert.equal(parse('@exam-date: 2028-02-29\n' + plain)['exam-date'], '2028-02-29');
+  const root = await mkdtemp(path.join(os.tmpdir(), 'juzqadam-group-'));
+  t.after(() => rm(root, {recursive:true, force:true}));
+  await mkdir(path.join(root, 'tests'));
+  const first = '@translation-group: maths\n@exam-date: 2026-12-15\n' + plain;
+  await writeFile(path.join(root, 'tests', 'a.quiz.txt'), first);
+  const second = path.join(root, 'tests', 'b.quiz.txt');
+  await writeFile(second, first);
+  await assert.rejects(build(root, true), /b.quiz.txt:1: повтор языка/);
+  const russian = first.replace('@language: kk', '@language: ru');
+  await writeFile(second, russian.replace('12-15', '12-16'));
+  await assert.rejects(build(root, true), /b.quiz.txt:1: разные даты/);
+  await writeFile(second, russian);
+  assert.equal(await build(root, true), 2);
+});
+
+test('Алматы, пороги, выбор рекомендации и языка карточки', () => {
+  const now = new Date('2026-12-14T19:00:00Z');
+  assert.equal(daysUntil('2026-12-15', now), 0);
+  assert.equal(daysUntil('2026-12-15', new Date(now - 1)), 1);
+  assert.deepEqual([15,14,8,7,4,3,1,0,-1].map(examStatus),
+    ['later','prepare','prepare','soon','soon','urgent','urgent','today','past']);
+  const items = ['kk','ru'].map(language => ({language, id:language, 'translation-group':'sample', 'exam-date':'2026-12-16'}));
+  const past = {id:'old','exam-date':'2026-12-14'};
+  assert.equal(groupsOf(items,'ru')[0].display.id, 'ru');
+  assert.equal(groupsOf(items.slice(0,1),'ru')[0].display.id, 'kk');
+  assert.equal(recommend([past,...items], e => ({state:'finished', score:e.id === 'ru' ? 40 : 80}), now).id, 'ru');
+  assert.equal(recommend([past,...items], e => e.id === 'ru' ? {state:'active'} : null, now).id, 'ru');
+});
 
 test('бюджет основных ресурсов — 100 000 байт до сжатия', async () => {
   const web = new URL('../web/', import.meta.url);

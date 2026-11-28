@@ -4,8 +4,8 @@ export function digest(value) {
   return createHash('sha256').update(value).digest('hex').slice(0, 20);
 }
 
-const required = ['title', 'subject', 'description', 'language', 'version'];
-const fields = new Set([...required, 'id', 'featured', 'sample', 'filename']);
+const required = ['title', 'subject', 'language', 'version'];
+const fields = new Set([...required, 'description', 'id', 'featured', 'sample', 'filename', 'exam-date', 'translation-group']);
 const identifier = /^[a-z][a-z0-9-]{0,79}$/;
 
 export function parseQuiz(bytes, file) {
@@ -60,9 +60,16 @@ export function parseQuiz(bytes, file) {
         meta.sample += '\n' + raw.trimStart().slice(1).replace(/^ /, '').trimEnd();
         continue;
       }
-      const match = /^@([a-z]+):\s*(.+)$/.exec(line);
+      const match = /^@([a-z-]+):\s*(.*)$/.exec(line);
       if (!match) fail(n, 'ожидалось @поле: значение или разделитель ---');
       const [, key, value] = match;
+      if (!value && key !== 'description') fail(n, 'укажите значение @' + key);
+      if (key === 'exam-date') {
+        const date = new Date(value + 'T00:00:00Z');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(+date) ||
+            date.toISOString().slice(0, 10) !== value) fail(n, 'ожидается календарная дата YYYY-MM-DD');
+      }
+      if (key === 'translation-group' && !identifier.test(value)) fail(n, 'недопустимая группа переводов');
       if (!fields.has(key)) fail(n, `неизвестное поле @${key}`);
       if (positions.has(key)) fail(n, `поле @${key} уже указано в строке ${positions.get(key)}`);
       if (key === 'id' && !identifier.test(value)) fail(n, 'недопустимый @id');
@@ -105,5 +112,5 @@ export function parseQuiz(bytes, file) {
   if (meta.filename && !meta.sample) fail(positions.get('filename'), 'для @filename укажите @sample');
   const id = meta.id ?? `quiz-${digest(file.normalize('NFC'))}`;
   const data = { ...meta, id, featured: meta.featured === 'true', questions };
-  return { data, idLine: positions.get('id') ?? 1 };
+  return { data, idLine: positions.get('id') ?? 1, groupLine: positions.get('translation-group') };
 }

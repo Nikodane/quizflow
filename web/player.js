@@ -1,9 +1,11 @@
+import { examInfo } from './exams.js';
+import { locale, t, ratio, questionNumber } from './i18n.js';
 import { el, icon, button, link, words, questionCount, modal, choiceButtons, modes } from './ui.js';
 import { answered, clock, selected, setAnswer, visit, grade, result } from './model.js';
 import { saveAttempt } from './store.js';
 
 function breadcrumb() {
-  return link('#/library', 'return-link', icon('back', 17), 'В библиотеку');
+  return link('#/library', 'return-link', icon('back', 17), t('toLibrary'));
 }
 function testTitle(entry) {
   const h = el('h1', '', entry.title);
@@ -20,18 +22,18 @@ export function play(main, entry, quiz, a, onFinish) {
   const buttons = new Map();
   const cards = new Map();
   const timer = el('span', 'timer');
-  const modeSwitch = choiceButtons(modes, a.mode, changeMode, 'Режим прохождения');
+  const modeSwitch = choiceButtons(modes, a.mode, changeMode, t('mode'));
   const title = testTitle(entry);
   const bar = el('progress');
   bar.max = a.order.length;
-  bar.setAttribute('aria-label', 'Отвечено вопросов');
+  bar.setAttribute('aria-label', t('answeredCount'));
   const progressText = el('strong');
   const indicator = el('div', 'attempt-progress', el('div', 'progress-line',
-    el('span', '', 'Отвечено ', progressText), el('span', 'inline-icon', icon('clock', 16), timer)), bar);
+    el('span', '', t('answeredLabel'), progressText), el('span', 'inline-icon', icon('clock', 16), timer)), bar);
   const counter = el('span', 'current-count');
   const numbers = el('div', 'numbers');
   numbers.setAttribute('role', 'group');
-  numbers.setAttribute('aria-label', 'Переход к вопросу');
+  numbers.setAttribute('aria-label', t('jump'));
   a.order.forEach((id, index) => {
     const pick = button('number', () => {
       if (!wide.matches) nav.open = false;
@@ -41,19 +43,19 @@ export function play(main, entry, quiz, a, onFinish) {
     numbers.append(pick);
   });
   const legend = el('div', 'legend',
-    el('span', '', el('i', 'key answered-key'), 'Отвечен'),
-    el('span', '', el('i', 'key skipped-key'), 'Пропущен'));
+    el('span', '', el('i', 'key answered-key'), t('answered')),
+    el('span', '', el('i', 'key skipped-key'), t('skipped')));
   const wide = matchMedia('(min-width: 680px)');
-  const nav = el('details', 'navigator', el('summary', '', icon('library', 17), 'Навигатор', icon('down', 15)), numbers, legend);
+  const nav = el('details', 'navigator', el('summary', '', icon('library', 17), t('navigator'), icon('down', 15)), numbers, legend);
   const adjustNav = () => { nav.open = wide.matches; };
   adjustNav();
   wide.addEventListener('change', adjustNav);
   const body = el('div', 'question-list');
-  const prev = button('btn secondary', () => go(a.current - 1, true), icon('back', 16), 'Назад');
-  const next = button('btn primary', () => go(a.current + 1, true), 'Далее', icon('arrow', 16));
-  const end = button('btn primary', confirmFinish, icon('flag', 17), 'Завершить');
+  const prev = button('btn secondary', () => go(a.current - 1, true), icon('back', 16), t('back'));
+  const next = button('btn primary', () => go(a.current + 1, true), t('next'), icon('arrow', 16));
+  const end = button('btn primary', confirmFinish, icon('flag', 17), t('finish'));
   const footer = el('div', 'player-footer', prev, next, end);
-  const quickEnd = button('quiet-button', confirmFinish, icon('flag', 16), 'Завершить тест');
+  const quickEnd = button('quiet-button', confirmFinish, icon('flag', 16), t('finishTest'));
   const column = el('div', 'question-column', el('div', 'question-toolbar', counter, modeSwitch), body, footer);
   const workspace = main.parentElement;
   const phone = matchMedia('(max-width: 679px)');
@@ -65,7 +67,7 @@ export function play(main, entry, quiz, a, onFinish) {
   }
   phone.addEventListener('change', placeFooter);
   main.replaceChildren(breadcrumb(), el('div', 'test-intro', el('div', '', el('span', 'subject-label',
-    a.practice ? 'Повторение ошибок' : entry.subject), title), quickEnd), indicator,
+    a.practice ? t('repeatErrors') : entry.subject), title, examInfo(entry)), quickEnd), indicator,
     el('div', 'player-layout', nav, column));
 
   function elapsed() { return a.elapsed + (start === null ? 0 : performance.now() - start); }
@@ -81,16 +83,16 @@ export function play(main, entry, quiz, a, onFinish) {
   function tick() { timer.textContent = clock(elapsed()); }
   function refresh() {
     const done = answered(a);
-    progressText.textContent = done + ' из ' + a.order.length;
+    progressText.textContent = ratio(done, a.order.length);
     bar.value = done;
-    counter.textContent = 'Вопрос ' + (a.current + 1) + ' из ' + a.order.length;
+    counter.textContent = locale === 'kk' ? questionNumber(a.current + 1) + ' / ' + a.order.length : 'Вопрос ' + ratio(a.current + 1, a.order.length);
     a.order.forEach((id, i) => {
       const b = buttons.get(id);
       const has = selected(a, id).length > 0;
       const skipped = !has && a.visited.includes(id) && i !== a.current;
       b.className = 'number' + (has ? ' answered' : skipped ? ' skipped' : '');
       if (i === a.current) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
-      b.setAttribute('aria-label', `Вопрос ${i + 1}, ${has ? 'отвечен' : skipped ? 'пропущен' : 'без ответа'}`);
+      b.setAttribute('aria-label', questionNumber(i + 1) + ', ' + (locale === 'ru' ? (has ? 'отвечен' : skipped ? 'пропущен' : 'без ответа') : t(has ? 'answered' : skipped ? 'skipped' : 'noAnswer')));
     });
     prev.hidden = next.hidden = a.mode === 'scroll';
     prev.disabled = a.current === 0;
@@ -108,7 +110,7 @@ export function play(main, entry, quiz, a, onFinish) {
     heading.lang = entry.language;
     heading.id = 'question-' + id;
     heading.tabIndex = -1;
-    const instruction = many ? 'Выберите все правильные варианты' : 'Выберите один вариант';
+    const instruction = many ? t('multi') : t('single');
     const inputs = [];
     const clear = button('quiet-button clear-answer', () => {
       a.answers[id] = [];
@@ -116,9 +118,9 @@ export function play(main, entry, quiz, a, onFinish) {
       clear.disabled = true;
       inputs[0].focus({ preventScroll: true });
       persist(); refresh();
-    }, 'Снять выбор');
+    }, t('clear'));
     clear.disabled = !selected(a, id).length;
-    field.append(el('span', 'question-index', 'Вопрос ' + String(index + 1).padStart(2, '0')),
+    field.append(el('span', 'question-index', questionNumber(index + 1)),
       heading, el('p', 'instruction', instruction));
     for (const opt of a.options[id]) {
       const input = el('input');
@@ -191,16 +193,16 @@ export function play(main, entry, quiz, a, onFinish) {
     if (a.mode === 'scroll' && a.current > 0) reveal(false);
   }
   function finish() {
-    a.finished = true; persist(); start = null;
+    a.finished = true; a.score = result(quiz, a).percent; persist(); start = null;
     onFinish();
   }
   function confirmFinish() {
     const remaining = a.order.length - answered(a);
     if (!remaining) { finish(); return; }
-    const cancel = button('btn secondary', () => d.close(), 'Вернуться к тесту');
-    const submit = button('btn primary', () => { d.close(); finish(); }, 'Завершить');
-    const d = modal('Завершить тест?', el('div', '', el('p', 'dialog-text',
-      'Без ответа ' + words(remaining, 'вопрос', 'вопроса', 'вопросов') + '. Вы можете вернуться и дополнить ответы.'),
+    const cancel = button('btn secondary', () => d.close(), t('returnTest'));
+    const submit = button('btn primary', () => { d.close(); finish(); }, t('finish'));
+    const d = modal(t('finishConfirm'), el('div', '', el('p', 'dialog-text',
+      locale === 'kk' ? remaining + ' сұрақ жауапсыз қалды. Тестке оралып, жауап бере аласыз.' : 'Без ответа ' + words(remaining, 'вопрос', 'вопроса', 'вопросов') + '. Вы можете вернуться и дополнить ответы.'),
       el('div', 'dialog-actions', cancel, submit)));
     cancel.focus();
   }
@@ -229,20 +231,20 @@ export function results(main, entry, quiz, a, restart) {
   const ring = el('div', 'score-ring', el('strong', '', totals.percent + '%'));
   ring.style.setProperty('--score', totals.percent + '%');
   const rows = el('div', 'result-numbers');
-  for (const [key, text] of [['right', 'Верных'], ['wrong', 'Неверных'], ['skipped', 'Пропущено']]) {
+  for (const [key, text] of [['right', t('right')], ['wrong', t('wrong')], ['skipped', t('missed')]]) {
     rows.append(el('div', '', el('span', 'result-label', el('i', 'key ' + key), text), el('strong', '', String(totals[key]))));
   }
-  rows.append(el('div', '', el('span', 'result-label', icon('clock', 16), 'Время'), el('strong', '', clock(a.elapsed))));
-  const actions = el('div', 'result-actions', button('btn primary', () => restart(), icon('repeat', 17), 'Пройти заново'));
-  if (totals.retry.length) actions.append(button('btn secondary', () => restart(totals.retry), icon('target', 17), 'Повторить ошибки'));
+  rows.append(el('div', '', el('span', 'result-label', icon('clock', 16), t('time')), el('strong', '', clock(a.elapsed))));
+  const actions = el('div', 'result-actions', button('btn primary', () => restart(), icon('repeat', 17), t('again')));
+  if (totals.retry.length) actions.append(button('btn secondary', () => restart(totals.retry), icon('target', 17), t('retryErrors')));
   const review = el('div', 'review-list');
   const byId = new Map(quiz.questions.map(q => [q.id, q]));
   let filter = totals.retry.length ? 'errors' : 'all';
-  const controls = choiceButtons([['errors', 'Ошибки и пропуски', 'target'], ['all', 'Все ответы', 'list']], filter, value => {
+  const controls = choiceButtons([['errors', t('errors'), 'target'], ['all', t('allAnswers'), 'list']], filter, value => {
     filter = value;
     for (const b of controls.children) b.setAttribute('aria-pressed', String(b.dataset.value === filter));
     draw();
-  }, 'Фильтр разбора');
+  }, t('reviewFilter'));
   function draw() {
     review.replaceChildren();
     a.order.forEach((id, i) => {
@@ -250,22 +252,22 @@ export function results(main, entry, quiz, a, restart) {
       if (filter === 'errors' && status === 'right') return;
       const heading = el('h3', 'question-text', q.text);
       heading.lang = entry.language;
-      const block = el('article', 'review-card', el('div', 'review-meta', 'Вопрос ' + (i + 1),
-        el('span', 'review-status ' + status, { right: 'Верно', wrong: 'Неверно', skipped: 'Пропущен' }[status])), heading);
+      const block = el('article', 'review-card', el('div', 'review-meta', questionNumber(i + 1),
+        el('span', 'review-status ' + status, { right: t('correct'), wrong: t('incorrect'), skipped: t('skipped') }[status])), heading);
       const picked = selected(a, id);
-      const yours = el('span', '', picked.length ? picked.map(n => q.options[n]).join(' · ') : 'Нет ответа');
+      const yours = el('span', '', picked.length ? picked.map(n => q.options[n]).join(' · ') : t('noAnswer'));
       const correct = el('span', '', q.correct.map(n => q.options[n]).join(' · '));
       if (picked.length) yours.lang = entry.language;
       correct.lang = entry.language;
-      block.append(el('p', '', el('strong', '', 'Ваш ответ'), yours),
-        el('p', 'correct-line', el('strong', '', 'Правильный ответ'), correct));
+      block.append(el('p', '', el('strong', '', t('yourAnswer')), yours),
+        el('p', 'correct-line', el('strong', '', t('correctAnswer')), correct));
       review.append(block);
     });
-    if (!review.children.length) review.append(el('p', 'review-card', 'Все ответы верны.'));
+    if (!review.children.length) review.append(el('p', 'review-card', t('allCorrect')));
   }
-  main.replaceChildren(breadcrumb(), el('div', 'page-intro', el('span', 'subject-label', a.practice ? 'Результат повторения' : 'Результат теста'), testTitle(entry)),
-    el('section', 'result-panel', el('div', 'score-block', ring, el('h2', '', 'Правильных ответов'),
+  main.replaceChildren(breadcrumb(), el('div', 'page-intro', el('span', 'subject-label', a.practice ? t('practiceResult') : t('testResult')), testTitle(entry)),
+    el('section', 'result-panel', el('div', 'score-block', ring, el('h2', '', t('correctCount')),
       el('span', '', questionCount(a.order.length))), el('div', 'result-detail', rows, actions)),
-    el('section', 'review', el('div', 'review-head', el('h2', '', 'Разбор ответов'), controls), review));
+    el('section', 'review', el('div', 'review-head', el('h2', '', t('review')), controls), review));
   draw();
 }

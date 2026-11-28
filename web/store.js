@@ -41,6 +41,7 @@ export const attemptKey = id => 'attempt:' + id;
 export const loadAttempt = id => read(attemptKey(id));
 export function saveAttempt(a) {
   a.updated = Date.now();
+  if (a.finished && Number.isFinite(a.score)) save('last-score:' + a.quiz, { revision: a.revision, score: a.score });
   save(attemptKey(a.quiz), a);
 }
 export const storageKey = event => event.key?.startsWith(prefix) ? event.key.slice(prefix.length) : null;
@@ -65,5 +66,7 @@ export function progress(entry) {
   if (a.revision !== entry.revision) return { state: 'updated' };
   if (!Array.isArray(a.order) || !a.order.length || !a.answers || typeof a.answers !== 'object') return null;
   const done = Object.values(a.answers).filter(v => Array.isArray(v) && v.length).length;
-  return { state: a.finished ? 'finished' : 'active', done, total: a.order.length, updated: a.updated, practice: a.practice };
+  const last = read('last-score:' + entry.id);
+  const score = a.score ?? (last?.revision === entry.revision ? last.score : undefined);
+  return { state: a.finished ? 'finished' : 'active', done, total: a.order.length, updated: a.updated, practice: a.practice, score };
 }

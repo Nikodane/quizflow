@@ -1,3 +1,4 @@
+import { locale, t } from './i18n.js';
 const svgNS = 'http://www.w3.org/2000/svg';
 export function el(tag, cls, ...children) {
   const node = document.createElement(tag);
@@ -32,7 +33,7 @@ export function words(n, one, few, many) {
   const last = n % 10, end = n % 100;
   return `${n} ${end >= 11 && end <= 14 ? many : last === 1 ? one : last >= 2 && last <= 4 ? few : many}`;
 }
-export const questionCount = n => words(n, 'вопрос', 'вопроса', 'вопросов');
+export const questionCount = n => locale === 'kk' ? n + ' сұрақ' : words(n, 'вопрос', 'вопроса', 'вопросов');
 export const themes = {
   'Информатика': ['code', 'blue'], 'Математика': ['math', 'purple'],
   'Английский язык': ['letters', 'green'], 'Физика': ['atom', 'amber'],
@@ -53,7 +54,7 @@ export function modal(title, content, opts = {}) {
   heading.id = 'dialog-heading';
   dialog.setAttribute('aria-labelledby', heading.id);
   const close = button('icon-button', () => dialog.close(), icon('x'));
-  close.setAttribute('aria-label', 'Закрыть');
+  close.setAttribute('aria-label', t('close'));
   dialog.append(el('div', 'dialog-head', heading, close), content);
   document.body.append(dialog);
   dialog.addEventListener('click', e => {
@@ -73,7 +74,7 @@ export function choiceButtons(values, current, onPick, label) {
   group.setAttribute('role', 'group');
   group.setAttribute('aria-label', label);
   for (const [value, text, glyph] of values) {
-    const b = button('', () => onPick(value), icon(glyph, 17), text);
+    const b = button('', () => onPick(value), icon(glyph, 17), values === modes ? t(value === 'focus' ? 'modeFocus' : 'modeScroll') : text);
     b.dataset.value = value;
     b.setAttribute('aria-pressed', String(value === current));
     group.append(b);

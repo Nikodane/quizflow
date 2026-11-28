@@ -29,7 +29,7 @@ async function publish() {
       console.log('В gh-pages уже опубликована эта сборка.');
       return;
     }
-    const commit = git(['commit-tree', tree, ...(parent ? ['-p', parent] : []), '-m', 'Publish QuizFlow']);
+    const commit = git(['commit-tree', tree, ...(parent ? ['-p', parent] : []), '-m', 'Publish juzqadam']);
     git(['push', 'origin', commit + ':' + branch]);
     console.log('Сборка отправлена в origin/gh-pages.');
   } finally {

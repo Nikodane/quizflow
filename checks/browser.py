@@ -125,11 +125,15 @@ def run_viewport(browser, engine, width, url, catalog):
         page.on("response", lambda res: errors.append(f"{res.status} {res.url}") if res.status >= 400 else None)
         page.on("request", lambda req: requests.append(urlsplit(req.url).path))
         page.goto(url, wait_until="networkidle")
+        expect(page.locator("html")).to_have_attribute("lang", "kk")
+        page.get_by_role("button", name="РУС", exact=True).click()
         expect(page.locator(".quiz-card")).to_have_count(len(catalog))
         assert not any("/data/" in path for path in requests)
         assert not any(path.endswith("/player.js") for path in requests)
         assert all(path.startswith(PREFIX) for path in requests)
         layout(page, width)
+        expect(page.locator(".page-intro > p")).to_have_count(0)
+        expect(page.locator(".featured .feature-desc")).to_contain_text(catalog[0]["description"])
         page.keyboard.press("/")
         search = page.get_by_role("searchbox")
         expect(search).to_be_focused()
@@ -153,6 +157,10 @@ def run_viewport(browser, engine, width, url, catalog):
         layout(page, width)
         page.get_by_role("radio", name="input()", exact=True).check()
         page.get_by_role("radio", name="print()", exact=True).check()
+        page.get_by_role("button", name="ҚАЗ", exact=True).click()
+        expect(page.get_by_role("radio", name="print()", exact=True)).to_be_checked()
+        layout(page, width)
+        page.get_by_role("button", name="РУС", exact=True).click()
         page.get_by_role("button", name="Далее", exact=True).click()
         page.get_by_role("checkbox", name="True", exact=True).check()
         page.get_by_role("checkbox", name="False", exact=True).check()
@@ -183,6 +191,9 @@ def run_viewport(browser, engine, width, url, catalog):
         expect(page.locator(".score-ring")).to_have_text("8%")
         assert page.locator(".result-numbers strong").all_text_contents()[:3] == ["1","1","10"]
         assert state(page)["elapsed"] > 0
+        page.get_by_role("button", name="ҚАЗ", exact=True).click()
+        expect(page.locator(".review-head h2")).to_have_text("Жауаптарды талдау")
+        page.get_by_role("button", name="РУС", exact=True).click()
         layout(page, width)
         expect(page.locator(".review-card")).to_have_count(11)
         page.get_by_role("button", name="Все ответы").click()
@@ -210,6 +221,8 @@ def extra_cases(browser, engine, url, catalog, directory):
         errors = []
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         page.goto(url, wait_until="networkidle")
+        expect(page.locator("html")).to_have_attribute("lang", "kk")
+        page.get_by_role("button", name="РУС", exact=True).click()
         page.locator("#menu").click()
         page.get_by_role("button", name="Настройки", exact=True).click()
         page.get_by_role("checkbox", name="Перемешивать вопросы").check()
@@ -263,6 +276,7 @@ def extra_cases(browser, engine, url, catalog, directory):
         page = ctx.new_page()
         page.route("**/catalog.json", lambda route: route.fulfill(status=503))
         page.goto(url)
+        page.get_by_role("button", name="РУС", exact=True).click()
         expect(page.get_by_text("Не удалось загрузить библиотеку", exact=True)).to_be_visible()
         page.unroute("**/catalog.json")
         page.route("**/catalog.json", lambda route: route.fulfill(json=[]))
@@ -270,6 +284,7 @@ def extra_cases(browser, engine, url, catalog, directory):
         expect(page.get_by_text("Библиотека пока пуста", exact=True)).to_be_visible()
         page.unroute("**/catalog.json")
         page.reload()
+        page.get_by_role("button", name="РУС", exact=True).click()
         expect(page.locator("#device")).to_have_text("Сохранение недоступно")
         page.locator(".hero-btn").click()
         page.locator(".answer").first.click()
@@ -288,6 +303,8 @@ def links_and_new_file(browser, engine, url, catalog):
         page.on("pageerror", lambda exc: errors.append(str(exc)))
         page.on("response", lambda res: errors.append(res.url) if res.status >= 400 else None)
         page.goto(url, wait_until="networkidle")
+        expect(page.locator("html")).to_have_attribute("lang", "kk")
+        page.get_by_role("button", name="РУС", exact=True).click()
         for entry in catalog:
             href = "#/test/" + entry["id"]
             title = page.locator(f'.title-link[href="{href}"]')
@@ -314,8 +331,9 @@ def links_and_new_file(browser, engine, url, catalog):
             try:
                 page = ctx.new_page()
                 page.goto(fixture)
+                page.get_by_role("button", name="РУС", exact=True).click()
                 expect(page.get_by_text("Библиотека пока пуста", exact=True)).to_be_visible()
-                text = ("@title: Цвета\n@subject: Новый предмет\n@description: Два вопроса\n"
+                text = ("@title: Цвета\n@subject: Новый предмет\n@translation-group: colors\n@exam-date: 2026-12-15\n"
                         "@language: ru\n@version: 1\n---\n? Выберите синий\n+ Синий\n- Красный\n"
                         "? Выберите два цвета\n+ Белый\n- Круглый\n+ Зелёный\n")
                 (sources / "цвета.quiz.txt").write_bytes(b"\xef\xbb\xbf" + text.replace("\n", "\r\n").encode())
@@ -323,6 +341,8 @@ def links_and_new_file(browser, engine, url, catalog):
                 page.reload()
                 expect(page.locator(".quiz-card h3")).to_have_text("Цвета")
                 expect(page.locator(".card-meta")).to_contain_text("2 вопроса")
+                expect(page.locator(".card-desc, .feature-desc, .page-intro > p")).to_have_count(0)
+                expect(page.locator(".exam-info time")).to_have_count(2)
                 page.get_by_role("button", name="Новый предмет").click()
                 page.locator(".card-action").click()
                 page.get_by_role("radio", name="Синий").check()
@@ -337,6 +357,22 @@ def links_and_new_file(browser, engine, url, catalog):
                 assert bad.returncode != 0 and "broken.quiz.txt:2:" in bad.stderr, bad.stderr
                 page.reload()
                 expect(page.locator(".score-ring")).to_have_text("100%")
+                (sources / "broken.quiz.txt").unlink()
+                kazakh = ("@id: colors-kk\n@title: Түстер\n@subject: Түстер\n@description: Авторлық сипаттама\n"
+                          "@translation-group: colors\n@exam-date: 2026-12-15\n@language: kk\n@version: 1\n"
+                          "---\n? Түсті таңдаңыз\n+ Көк\n- Дөңгелек")
+                (sources / "kk.quiz.txt").write_text(kazakh, encoding="utf-8")
+                subprocess.run(command, cwd=root, check=True, capture_output=True)
+                page.goto(fixture)
+                expect(page.locator(".quiz-card")).to_have_count(1)
+                expect(page.locator(".quiz-card h3")).to_have_text("Цвета")
+                page.get_by_role("button", name="ҚАЗ", exact=True).click()
+                expect(page.locator(".quiz-card h3")).to_have_text("Түстер")
+                expect(page.locator(".card-desc")).to_have_text("Авторлық сипаттама")
+                page.get_by_role("button", name="РУС", exact=True).click()
+                page.locator(".version-control").select_option("colors-kk")
+                page.locator(".card-action").click()
+                expect(page.locator(".question-text")).to_have_text("Түсті таңдаңыз")
             finally:
                 ctx.close()
 
